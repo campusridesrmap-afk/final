@@ -1,4 +1,4 @@
-import { Search, PlusCircle, Car, User, LogOut } from "lucide-react";
+import { Search, PlusCircle, Car, User, LogOut, Star } from "lucide-react";
 import { CAMPUS_RIDE_LOGO } from "../assets/logo";
 import ThemeToggle from "./ThemeToggle";
 
@@ -10,6 +10,8 @@ export default function Navbar({
   profile,
   onLogout,
   onOpenProfile,
+  onOpenReview,
+  myAppReview = null,
   isProfileOpen = false,
   pendingRequestsCount = 0,
 }) {
@@ -66,6 +68,14 @@ export default function Navbar({
             {pendingRequestsCount > 0 && (
               <span className="nav-badge">{pendingRequestsCount}</span>
             )}
+          </button>
+
+          <button
+            className={`nav-link ${page === "reviews" ? "active" : ""}`}
+            onClick={() => onNavigate("reviews")}
+          >
+            <Star size={16} />
+            <span>Rate</span>
           </button>
 
 
@@ -174,6 +184,14 @@ export default function Navbar({
           <span>Trips</span>
         </button>
 
+        <button
+          className={`bottom-nav-item ${page === "reviews" ? "active" : ""}`}
+          onClick={() => onNavigate("reviews")}
+        >
+          <Star size={20} />
+          <span>Rate</span>
+        </button>
+
 
 
         <button
@@ -193,4 +211,3 @@ export default function Navbar({
     </>
   );
 }
-

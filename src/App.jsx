@@ -9,8 +9,10 @@ import FindRide from "./pages/FindRide";
 import OfferRide from "./pages/OfferRide";
 import MyTrips from "./pages/MyTrips";
 import AuthPage from "./pages/AuthPage";
+import ReviewsPage from "./pages/ReviewsPage";
 import LegalPage from "./pages/LegalPage";
 import RideActionConfirmModal from "./components/RideActionConfirmModal";
+import AppReviewModal from "./components/AppReviewModal";
 import InstallAppBanner from "./components/InstallAppBanner";
 import {
   getInitialAuthAndProfile,
@@ -78,7 +80,7 @@ export default function App() {
         return "legal";
       }
       const hash = window.location.hash.replace("#", "").trim().toLowerCase();
-      const validPages = ["find", "dashboard", "offer", "trips", "auth", "legal"];
+      const validPages = ["find", "dashboard", "offer", "trips", "reviews", "auth", "legal"];
       if (validPages.includes(hash)) {
         if (initialSession?.user && hash === "auth") {
           try {
@@ -103,6 +105,8 @@ export default function App() {
   });
 
   const [profile, setProfile] = useState(initialProfile);
+  const [appReviews, setAppReviews] = useState([]);
+  const [showReviewModal, setShowReviewModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(() => {
     // If user has active session but incomplete profile (missing mobile or gender), force onboarding open immediately
     if (initialSession?.user?.id && initialProfile) {
@@ -2096,6 +2100,30 @@ export default function App() {
     (b) => b.status === "pending"
   ).length;
 
+  const myAppReview = useMemo(() => {
+    if (!user?.id) return null;
+    return appReviews.find((r) => r.user_id === user.id) || null;
+  }, [appReviews, user?.id]);
+
+  const loadAppReviews = useCallback(async () => {
+    try {
+      const { data, error } = await supabase
+        .from("app_reviews")
+        .select("id, user_id, user_name, rating, comment, created_at, updated_at")
+        .order("updated_at", { ascending: false })
+        .limit(50);
+      if (!error && Array.isArray(data)) {
+        setAppReviews(data);
+      }
+    } catch (_) {
+      // Gracefully ignore if app_reviews table is not yet migrated
+    }
+  }, []);
+
+  useEffect(() => {
+    loadAppReviews();
+  }, [loadAppReviews]);
+
   const hasUsableCachedTrips = myRides.length > 0 || incomingBookings.length > 0 || myBookings.length > 0;
 
   return (
@@ -2109,6 +2137,8 @@ export default function App() {
         profile={profile}
         onLogout={handleLogout}
         onOpenProfile={() => setShowProfileModal(true)}
+        onOpenReview={() => setShowReviewModal(true)}
+        myAppReview={myAppReview}
         isProfileOpen={showProfileModal}
         pendingRequestsCount={pendingIncomingCount}
       />
@@ -2159,6 +2189,9 @@ export default function App() {
             onRefresh={handleRefresh}
             onOfferRideClick={() => handleNavigate("offer")}
             onNavigateAuth={() => handleNavigate("auth")}
+            appReviews={appReviews}
+            myAppReview={myAppReview}
+            onOpenReview={() => setShowReviewModal(true)}
           />
         )}
 
@@ -2188,6 +2221,16 @@ export default function App() {
             busy={busy || lifecycleBusy}
             dataLoading={dataLoading}
             tripsError={tripsError}
+          />
+        )}
+
+        {page === "reviews" && (
+          <ReviewsPage
+            appReviews={appReviews}
+            myAppReview={myAppReview}
+            user={user}
+            onOpenReview={() => setShowReviewModal(true)}
+            onNavigateAuth={() => handleNavigate("auth")}
           />
         )}
 
@@ -2307,6 +2350,32 @@ export default function App() {
         onClose={handleCloseLifecycleModal}
         busy={lifecycleBusy}
         error={lifecycleModal.error}
+      />
+
+      {/* App Review Modal (1 review per logged-in user) */}
+      <AppReviewModal
+        isOpen={showReviewModal}
+        user={user}
+        profile={profile}
+        existingReview={myAppReview}
+        onClose={() => setShowReviewModal(false)}
+        onSaved={(savedReview) => {
+          setAppReviews((prev) => {
+            const filtered = prev.filter((r) => r.user_id !== savedReview.user_id);
+            return [savedReview, ...filtered];
+          });
+          setShowReviewModal(false);
+          setNotice(
+            myAppReview
+              ? "Your app review has been updated!"
+              : "Thanks for rating CampusRide!"
+          );
+        }}
+        onDeleted={(deletedUserId) => {
+          setAppReviews((prev) => prev.filter((r) => r.user_id !== deletedUserId));
+          setShowReviewModal(false);
+          setNotice("Your app review has been removed.");
+        }}
       />
 
       {/* Smart Mobile Install Banner (Add to Home Screen) */}

@@ -10,6 +10,7 @@ import {
   Bell,
   Check,
   Lock,
+  Star,
 } from "lucide-react";
 
 export default function FindRide({
@@ -27,6 +28,9 @@ export default function FindRide({
   onRefresh,
   onOfferRideClick,
   onNavigateAuth,
+  appReviews = [],
+  myAppReview = null,
+  onOpenReview = null,
 }) {
   const [pickupText, setPickupText] = useState("");
   const [dropoffText, setDropoffText] = useState("");
@@ -309,6 +313,39 @@ export default function FindRide({
 
   return (
     <div className="find-ride-page">
+      {/* Top Passing App Reviews Ticker */}
+      {appReviews.length > 0 && (
+        <div className="app-reviews-ticker" aria-label="Student App Reviews">
+          <div className="app-reviews-ticker-label">
+            <Star size={13} color="#f59e0b" fill="#f59e0b" />
+            <span>
+              {(
+                appReviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) /
+                appReviews.length
+              ).toFixed(1)}
+            </span>
+          </div>
+          <div className="app-reviews-ticker-viewport">
+            <div
+              className="app-reviews-ticker-track"
+              style={{
+                animationDuration: `${Math.max(45, Math.min(appReviews.length, 30) * 10)}s`,
+              }}
+            >
+              {[...appReviews.slice(0, 30), ...appReviews.slice(0, 30)].map((rev, idx) => (
+                <span key={`${rev.id || rev.user_id}_${idx}`} className="app-reviews-ticker-item">
+                  <span className="ticker-stars">{"★".repeat(rev.rating || 5)}</span>
+                  <span className="ticker-comment">
+                    {rev.comment ? `"${rev.comment}"` : `Rated ${rev.rating}/5`}
+                  </span>
+                  <span className="ticker-author">— {rev.user_name || "SRM Student"}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Hero Banner */}
       <section className="hero">
         <div className="hero-content">

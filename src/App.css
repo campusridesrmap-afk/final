@@ -5959,3 +5959,481 @@ html.dark .footer-legal-link:hover {
 
 
 
+
+/* ==========================================================================
+   App Review ("Rate the App") Feature Styles
+   ========================================================================== */
+.hero-rate-pill {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.hero-rate-pill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(253, 224, 71, 0.7) !important;
+  box-shadow: 0 4px 12px rgba(253, 224, 71, 0.22) !important;
+}
+
+.rate-app-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.rate-app-nav-btn.is-rated {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #b45309;
+}
+
+html.dark .rate-app-nav-btn.is-rated {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(251, 191, 36, 0.4);
+  color: #fde68a;
+}
+
+.app-review-stars-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 12px;
+  margin-bottom: 14px;
+  background: var(--surface-raised, #f8fafc);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.app-review-stars {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-review-star-btn {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: transform 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.app-review-star-btn:hover:not(:disabled) {
+  transform: scale(1.12);
+}
+
+.app-review-rating-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.app-review-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.app-review-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.app-review-field .optional-hint {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.app-review-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  resize: vertical;
+}
+
+.app-review-char-count {
+  text-align: right;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.app-reviews-section {
+  margin-top: 28px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.app-reviews-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.app-reviews-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.app-reviews-avg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.app-reviews-empty {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--surface-raised, #f8fafc);
+  border: 1px dashed var(--line);
+  text-align: center;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.app-reviews-empty p {
+  margin: 0;
+}
+
+.app-reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.app-review-card {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-raised, #f8fafc);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.app-review-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.app-review-author {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.app-review-stars-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.app-review-comment {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.app-review-comment.muted {
+  color: var(--muted);
+}
+
+html.dark .app-review-stars-wrap,
+html.dark .app-reviews-empty,
+html.dark .app-review-card {
+  background: var(--surface-raised) !important;
+  border-color: var(--line) !important;
+}
+
+html.dark .app-review-field textarea {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+  color: #f8fafc !important;
+}
+
+/* Top Passing App Reviews Ticker */
+.app-reviews-ticker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  margin-bottom: 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+}
+
+.app-reviews-ticker-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.app-reviews-ticker-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+}
+
+.app-reviews-ticker-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  white-space: nowrap;
+  animation: crReviewsTickerScroll 24s linear infinite;
+  will-change: transform;
+}
+
+.app-reviews-ticker:hover .app-reviews-ticker-track {
+  animation-play-state: paused;
+}
+
+.app-reviews-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.ticker-stars {
+  color: #f59e0b;
+  letter-spacing: 0.5px;
+}
+
+.ticker-comment {
+  font-weight: 500;
+}
+
+.ticker-author {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@keyframes crReviewsTickerScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+html.dark .app-reviews-ticker {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-reviews-ticker-track {
+    animation: none;
+  }
+}
+
+/* Dedicated Reviews Page Styles */
+.reviews-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.reviews-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.reviews-summary-score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.reviews-summary-score svg {
+  align-self: center;
+}
+
+.reviews-summary-score strong {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.reviews-summary-score span {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.reviews-summary-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.reviews-summary-meta strong {
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.reviews-summary-meta small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.app-review-card.is-mine {
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.app-review-author-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.app-review-mine-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+}
+
+html.dark .app-review-mine-badge {
+  color: #fde68a;
+}
+
+.app-review-date {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: auto;
+}
+
+html.dark .reviews-summary-card {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+}
+
+/* Mobile Polish for Reviews Page & Top Ticker */
+@media (max-width: 640px) {
+  .app-reviews-ticker {
+    padding: 5px 10px;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .app-reviews-ticker-label {
+    padding: 2px 7px;
+    font-size: 11px;
+  }
+
+  .app-reviews-ticker-item {
+    font-size: 11.5px;
+  }
+
+  .reviews-page {
+    gap: 14px;
+  }
+
+  .reviews-page .trips-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .reviews-page .trips-header-row .button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .reviews-summary-card {
+    padding: 14px;
+    gap: 14px;
+    border-radius: 14px;
+  }
+
+  .reviews-summary-score {
+    padding: 8px 12px;
+    flex-shrink: 0;
+  }
+
+  .reviews-summary-score strong {
+    font-size: 22px;
+  }
+
+  .reviews-summary-meta strong {
+    font-size: 14.5px;
+  }
+
+  .reviews-summary-meta small {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .app-reviews-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .app-review-card {
+    padding: 12px 14px;
+    gap: 6px;
+  }
+}
