@@ -39,6 +39,10 @@ import {
   cacheUserTrips,
   clearUserTripsCache,
 } from "./lib/tripsCache";
+import {
+  getCachedAppReviews,
+  cacheAppReviews,
+} from "./lib/reviewsCache";
 import "./App.css";
 
 function getErrorMessage(error) {
@@ -105,7 +109,7 @@ export default function App() {
   });
 
   const [profile, setProfile] = useState(initialProfile);
-  const [appReviews, setAppReviews] = useState([]);
+  const [appReviews, setAppReviews] = useState(() => getCachedAppReviews());
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(() => {
     // If user has active session but incomplete profile (missing mobile or gender), force onboarding open immediately
@@ -2114,6 +2118,7 @@ export default function App() {
         .limit(50);
       if (!error && Array.isArray(data)) {
         setAppReviews(data);
+        cacheAppReviews(data);
       }
     } catch (_) {
       // Gracefully ignore if app_reviews table is not yet migrated
@@ -2362,7 +2367,9 @@ export default function App() {
         onSaved={(savedReview) => {
           setAppReviews((prev) => {
             const filtered = prev.filter((r) => r.user_id !== savedReview.user_id);
-            return [savedReview, ...filtered];
+            const next = [savedReview, ...filtered];
+            cacheAppReviews(next);
+            return next;
           });
           setShowReviewModal(false);
           setNotice(
@@ -2372,7 +2379,11 @@ export default function App() {
           );
         }}
         onDeleted={(deletedUserId) => {
-          setAppReviews((prev) => prev.filter((r) => r.user_id !== deletedUserId));
+          setAppReviews((prev) => {
+            const next = prev.filter((r) => r.user_id !== deletedUserId);
+            cacheAppReviews(next);
+            return next;
+          });
           setShowReviewModal(false);
           setNotice("Your app review has been removed.");
         }}
