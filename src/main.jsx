@@ -5,7 +5,7 @@ import MaintenancePage from "./components/MaintenancePage.jsx";
 import App from "./App.jsx";
 import { initThemeSystem } from "./lib/theme";
 
-const MAINTENANCE_MODE = false;
+const MAINTENANCE_MODE = true;
 
 if (!MAINTENANCE_MODE) {
   import("./festivalTheme");
