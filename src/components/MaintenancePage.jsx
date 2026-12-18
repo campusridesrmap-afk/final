@@ -133,28 +133,30 @@ export default function MaintenancePage() {
               <circle cx="218" cy="112" r="4.5" fill="#93c5fd" />
             </g>
 
-            {/* Paused Journey Indicator Badge */}
+            {/* Under Maintenance / Construction Indicator Badge */}
             <g transform="translate(162, 12)">
               <g className="cr-maint-pause-badge">
-                <circle cx="18" cy="18" r="16" fill="#0f295c" stroke="#7dd3fc" strokeWidth="2" />
-                <rect x="13" y="11" width="3.5" height="14" rx="1.75" fill="#ffffff" />
-                <rect x="19.5" y="11" width="3.5" height="14" rx="1.75" fill="#ffffff" />
+                <circle cx="18" cy="18" r="16" fill="#0f295c" stroke="#fbbf24" strokeWidth="2" />
+                <path
+                  d="M21.5 11.5a4.2 4.2 0 0 0-5.4 5.4l-5.2 5.2a1.4 1.4 0 0 0 2 2l5.2-5.2a4.2 4.2 0 0 0 5.4-5.4l-2.3 2.3-2-2 2.3-2.3Z"
+                  fill="#fde047"
+                />
               </g>
             </g>
           </svg>
         </div>
 
-        {/* Exact Required Content */}
+        {/* Under Maintenance / Construction Copy */}
         <div className="cr-maint-copy">
-          <div className="cr-maint-status-pill">Temporarily Unavailable</div>
+          <div className="cr-maint-status-pill">Under Maintenance</div>
           <h1 id="cr-maint-title" className="cr-maint-heading">
-            We&apos;re taking a short break to rethink the future of CampusRide.
+            CampusRide is currently under maintenance.
           </h1>
           <p className="cr-maint-body">
-            Thank you for your support, valuable feedback, and for being part of our journey.
+            We&apos;re working behind the scenes on platform upgrades and improvements to make your campus commute even better.
           </p>
           <p className="cr-maint-body cr-maint-hope">
-            We hope to see you again soon! 💙
+            Thank you for your patience — we&apos;ll be back online shortly! 💙
           </p>
         </div>
 

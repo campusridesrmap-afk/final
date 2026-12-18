@@ -1354,7 +1354,8 @@ export default function App() {
       if (error) throw error;
 
       // Trigger automatic background notification to students subscribed to ride alerts on this route
-      if (newInsertedRide?.id) {
+      const SILENCE_RIDE_ALERT_EMAILS = true;
+      if (!SILENCE_RIDE_ALERT_EMAILS && newInsertedRide?.id) {
         supabase.functions.invoke("registration-email-otp", {
           body: {
             action: "notify_matching_ride_alerts",

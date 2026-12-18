@@ -465,6 +465,22 @@ serve(async (req: Request) => {
     // Checks for students waiting for a ride on this route and emails them!
     // =========================================================================
     if (action === "notify_matching_ride_alerts") {
+      const MAINTENANCE_SILENCE_RIDE_EMAILS = true;
+      if (MAINTENANCE_SILENCE_RIDE_EMAILS) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            count: 0,
+            silenced: true,
+            message: "Maintenance mode: ride alert emails paused",
+          }),
+          {
+            status: 200,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          }
+        );
+      }
+
       const { ride_id, driver_name } = body || {};
       if (!ride_id) {
         return new Response(JSON.stringify({ error: "Missing ride_id" }), {
