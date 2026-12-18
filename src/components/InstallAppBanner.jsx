@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { Download, X } from "lucide-react";
 import { CAMPUS_RIDE_LOGO } from "../assets/logo";
 
+const DISMISS_KEY = "campusride_install_dismissed_v1";
+
 export default function InstallAppBanner() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -15,8 +17,10 @@ export default function InstallAppBanner() {
 
     if (isStandalone) return;
 
-    // Always show banner on every reload/visit in Chrome!
-    setIsVisible(true);
+    // 2. Respect prior dismissal across refreshes
+    try {
+      if (localStorage.getItem(DISMISS_KEY) === "true") return;
+    } catch {}
 
     // 3. Listen for browser's native beforeinstallprompt
     const handleBeforeInstallPrompt = (e) => {
@@ -28,6 +32,9 @@ export default function InstallAppBanner() {
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
 
     const handleAppInstalled = () => {
+      try {
+        localStorage.setItem(DISMISS_KEY, "true");
+      } catch {}
       setIsVisible(false);
       setDeferredPrompt(null);
     };
@@ -64,7 +71,9 @@ export default function InstallAppBanner() {
   };
 
   const handleDismiss = () => {
-    // Only hides for current session/page until next reload
+    try {
+      localStorage.setItem(DISMISS_KEY, "true");
+    } catch {}
     setIsVisible(false);
   };
 

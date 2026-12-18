@@ -28,6 +28,7 @@ export default function FindRide({
   onRefresh,
   onOfferRideClick,
   onNavigateAuth,
+  onSelectRide = null,
   appReviews = [],
   myAppReview = null,
   onOpenReview = null,
@@ -313,49 +314,14 @@ export default function FindRide({
 
   return (
     <div className="find-ride-page">
-      {/* Top Passing App Reviews Ticker */}
-      {appReviews.length > 0 && (
-        <div className="app-reviews-ticker" aria-label="Student App Reviews">
-          <div className="app-reviews-ticker-label">
-            <Star size={13} color="#f59e0b" fill="#f59e0b" />
-            <span>
-              {(
-                appReviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) /
-                appReviews.length
-              ).toFixed(1)}
-            </span>
-          </div>
-          <div className="app-reviews-ticker-viewport">
-            <div
-              className="app-reviews-ticker-track"
-              style={{
-                animationDuration: `${Math.max(45, Math.min(appReviews.length, 30) * 10)}s`,
-              }}
-            >
-              {[...appReviews.slice(0, 30), ...appReviews.slice(0, 30)].map((rev, idx) => (
-                <span key={`${rev.id || rev.user_id}_${idx}`} className="app-reviews-ticker-item">
-                  <span className="ticker-stars">{"★".repeat(rev.rating || 5)}</span>
-                  <span className="ticker-comment">
-                    {rev.comment ? `"${rev.comment}"` : `Rated ${rev.rating}/5`}
-                  </span>
-                  <span className="ticker-author">— {rev.user_name || "SRM Student"}</span>
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Hero Banner */}
       <section className="hero">
         <div className="hero-content">
-          <span className="eyebrow">SRM UNIVERSITY-AP CARPOOLING</span>
           <h1>
-            Share rides. <span>Split costs.</span> Commute smarter.
+            Find a ride. <span>Split costs.</span>
           </h1>
           <p>
-            Find fellow students heading your way across Vijayawada, Guntur, Mangalagiri,
-            Tadepalli, and campus gates.
+            Students heading across Vijayawada, Guntur, Mangalagiri, Tadepalli, and campus.
           </p>
 
           <div className="hero-stats-row">
@@ -370,25 +336,14 @@ export default function FindRide({
             </div>
           </div>
         </div>
-
-        <div className="hero-art">
-          <div className="hero-circle">
-            <span className="hero-emoji">🚗</span>
-          </div>
-          <div className="orbit" />
-          <div className="orbit orbit-two" />
-          <div className="float-chip chip-top">SRM ⇄ Vijayawada</div>
-          <div className="float-chip chip-bottom">SRM ⇄ Guntur</div>
-        </div>
       </section>
 
       {/* Search & Filter Toolbar */}
       <section className="search-section">
         <div className="section-heading">
           <div>
-            <span className="eyebrow">SEARCH TRIPS</span>
-            <h2>Upcoming Campus Rides</h2>
-            <p>Search by starting point, via stops, or destination.</p>
+            <h2>Upcoming Rides</h2>
+            <p>Search by pickup, stop, or destination.</p>
           </div>
 
           <div className="header-actions">
@@ -615,6 +570,7 @@ export default function FindRide({
                     authLoading={authLoading}
                     busy={busy}
                     matchDetails={ride.matchDetails}
+                    onSelectRide={onSelectRide}
                   />
                 ))}
               </div>
@@ -717,6 +673,7 @@ export default function FindRide({
                           authLoading={authLoading}
                           busy={busy}
                           matchDetails={ride.matchDetails}
+                          onSelectRide={onSelectRide}
                           isExpired={true}
                         />
                       </div>

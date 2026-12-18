@@ -198,9 +198,9 @@ export default function ProfileOnboarding({
           <ShieldCheck size={28} />
         </div>
         <div>
-          <h3>Your Campus Profile</h3>
+          <h3>Profile</h3>
           <p>
-            Connect with verified SRM-AP students. Your phone number is only shared after a ride request is confirmed.
+            Your phone number is shared only after a ride request is confirmed.
           </p>
         </div>
         {isModal && onClose && isProfileComplete && (

@@ -53,7 +53,11 @@ serve(async (req: Request) => {
     const action = body?.action;
 
     // Helper: Send HTML email via Gmail SMTP (or fallback to Google Apps Script)
+    const PAUSE_ALL_EMAILS = false;
     async function sendMailHelper(toEmail: string, subject: string, htmlContent: string): Promise<boolean> {
+      if (PAUSE_ALL_EMAILS) {
+        return false;
+      }
       if (gmailAppPassword) {
         try {
           const transporter = nodemailer.createTransport({
@@ -465,7 +469,7 @@ serve(async (req: Request) => {
     // Checks for students waiting for a ride on this route and emails them!
     // =========================================================================
     if (action === "notify_matching_ride_alerts") {
-      const MAINTENANCE_SILENCE_RIDE_EMAILS = true;
+      const MAINTENANCE_SILENCE_RIDE_EMAILS = false;
       if (MAINTENANCE_SILENCE_RIDE_EMAILS) {
         return new Response(
           JSON.stringify({
@@ -783,6 +787,13 @@ serve(async (req: Request) => {
         return new Response(
           JSON.stringify({ error: "Failed to initialize verification challenge. Please try again." }),
           { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      if (PAUSE_ALL_EMAILS) {
+        return new Response(
+          JSON.stringify({ error: "Verification OTP emails are temporarily paused during maintenance." }),
+          { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
 

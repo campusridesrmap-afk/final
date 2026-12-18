@@ -37,6 +37,7 @@ export default function RideCard({
   matchDetails = null, // from findMatchingStops
   onCompleteRide = null,
   onCancelSharing = null,
+  onSelectRide = null,
   isExpired = false,
 }) {
   const [requestedSeats, setRequestedSeats] = useState(1);
@@ -107,6 +108,11 @@ export default function RideCard({
         ? "Free"
         : `₹${numCost} / seat`;
 
+    const shortId = String(ride.id || "").replace(/-/g, "").slice(0, 6).toLowerCase();
+    const rideUrl = shortId
+      ? `https://campusridesrmap.vercel.app/ride/${shortId}`
+      : "https://campusridesrmap.vercel.app/";
+
     const shareText = `🚗 *CAMPUSRIDE — SRM-AP UPCOMING RIDE*
 
 📍 *Route:* ${fromLoc} -> ${toLoc}
@@ -116,7 +122,7 @@ export default function RideCard({
 💰 *Contribution:* ${costStr}
 
 👉 *Book your seat here:*
-https://campusridesrmap.vercel.app/`;
+${rideUrl}`;
 
     // Modern WhatsApp Universal URL with full UTF-8 encoding
     const encodedText = encodeURIComponent(shareText);
@@ -125,7 +131,14 @@ https://campusridesrmap.vercel.app/`;
   }
 
   return (
-    <article className="ride-card">
+    <article
+      className={`ride-card ${onSelectRide ? "is-clickable" : ""}`}
+      onClick={(e) => {
+        if (!onSelectRide) return;
+        if (e.target.closest("button, select, input, a")) return;
+        onSelectRide(ride);
+      }}
+    >
       <div className="ride-card-top">
         <div className="card-top-left">
           <div className="vehicle-pill">
@@ -203,7 +216,7 @@ https://campusridesrmap.vercel.app/`;
       {matchDetails && (
         <div className="match-banner">
           <div className="match-header">
-            <span className="match-tag">🎯 Segment Match</span>
+            <span className="match-tag">Route Match</span>
             {matchDetails.pickupDistance != null && (
               <small className="match-dist">
                 Pickup {formatDistance(matchDetails.pickupDistance * 1000)} away

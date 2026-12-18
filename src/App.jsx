@@ -10,6 +10,7 @@ import OfferRide from "./pages/OfferRide";
 import MyTrips from "./pages/MyTrips";
 import AuthPage from "./pages/AuthPage";
 import ReviewsPage from "./pages/ReviewsPage";
+import RideDetailsPage from "./pages/RideDetailsPage";
 import LegalPage from "./pages/LegalPage";
 import RideActionConfirmModal from "./components/RideActionConfirmModal";
 import AppReviewModal from "./components/AppReviewModal";
@@ -61,6 +62,76 @@ function getErrorMessage(error) {
   return error.message || "Something went wrong. Please try again.";
 }
 
+const VALID_PAGES = ["find", "dashboard", "offer", "trips", "reviews", "profile", "ride-details", "auth", "legal"];
+
+function buildRidePath(rideOrId) {
+  if (!rideOrId) return "/find";
+  const raw =
+    typeof rideOrId === "object" && rideOrId.id
+      ? String(rideOrId.id)
+      : String(rideOrId);
+  const shortId = raw.replace(/-/g, "").slice(0, 6).toLowerCase();
+  return `/ride/${shortId}`;
+}
+
+function extractRideKeyFromSlug(slug) {
+  const clean = decodeURIComponent(String(slug || "")).trim();
+  if (!clean) return null;
+  // Support both full UUIDs and clean "<route>-<6hex>" slugs
+  if (/^[0-9a-f-]{32,36}$/i.test(clean)) return clean.toLowerCase();
+  const parts = clean.split("-");
+  const tail = parts[parts.length - 1];
+  return tail ? tail.toLowerCase() : clean.toLowerCase();
+}
+
+function getRouteUrl(targetPage, rideOrId = null) {
+  if (targetPage === "ride-details" && rideOrId) {
+    return buildRidePath(rideOrId);
+  }
+  if (targetPage === "reviews") return "/rate";
+  if (targetPage === "dashboard" || targetPage === "find") return "/find";
+  return `/${targetPage}`;
+}
+
+function parseLocationRoute() {
+  if (typeof window === "undefined") return { page: "find", rideId: null };
+  const rawPath = window.location.pathname.replace(/\/+$/, "") || "/";
+  const lowerPath = rawPath.toLowerCase();
+
+  if (lowerPath.startsWith("/ride/")) {
+    const rideKey = extractRideKeyFromSlug(rawPath.slice(6));
+    if (rideKey) return { page: "ride-details", rideId: rideKey };
+  }
+
+  const seg = lowerPath.replace(/^\//, "");
+  if (seg === "find" || seg === "dashboard") return { page: "find", rideId: null };
+  if (seg === "rate" || seg === "reviews") return { page: "reviews", rideId: null };
+  if (["offer", "trips", "profile", "auth", "legal"].includes(seg)) {
+    return { page: seg, rideId: null };
+  }
+
+  const hash = window.location.hash.replace("#", "").trim().toLowerCase();
+  if (hash === "rate" || hash === "reviews") return { page: "reviews", rideId: null };
+  if (hash === "dashboard") return { page: "find", rideId: null };
+  if (VALID_PAGES.includes(hash)) return { page: hash, rideId: null };
+
+  return { page: null, rideId: null };
+}
+
+function syncBrowserUrl(targetPage, { replace = false, rideId = null } = {}) {
+  if (typeof window === "undefined") return;
+  try {
+    const nextUrl = getRouteUrl(targetPage, rideId);
+    if (window.location.pathname !== nextUrl || window.location.hash) {
+      if (replace) {
+        window.history.replaceState(null, "", nextUrl);
+      } else {
+        window.history.pushState(null, "", nextUrl);
+      }
+    }
+  } catch {}
+}
+
 export default function App() {
   // Synchronously hydrate session and profile from localStorage on first render
   // This completely eliminates profile and navigation flicker across page refreshes.
@@ -68,6 +139,8 @@ export default function App() {
     initialSession,
     initialProfile,
   } = getInitialAuthAndProfile();
+
+  const initialRoute = parseLocationRoute();
 
   const [session, setSession] = useState(initialSession);
   const [authLoading, setAuthLoading] = useState(!initialSession);
@@ -78,37 +151,49 @@ export default function App() {
           return "auth";
         }
       } catch {}
-      const path = window.location.pathname.replace(/^\//, "").trim().toLowerCase();
-      if (path === "legal") {
-        window.history.replaceState(null, "", "/#legal");
-        return "legal";
-      }
-      const hash = window.location.hash.replace("#", "").trim().toLowerCase();
-      const validPages = ["find", "dashboard", "offer", "trips", "reviews", "auth", "legal"];
-      if (validPages.includes(hash)) {
-        if (initialSession?.user && hash === "auth") {
+      if (initialRoute.page) {
+        if (initialSession?.user && initialRoute.page === "auth") {
+          syncBrowserUrl("find", { replace: true });
           try {
-            window.location.hash = "find";
             localStorage.setItem("campusride_current_page", "find");
           } catch {}
           return "find";
         }
-        return hash;
+        if (window.location.hash) {
+          syncBrowserUrl(initialRoute.page, { replace: true, rideId: initialRoute.rideId });
+        }
+        return initialRoute.page;
       }
       try {
         const saved = localStorage.getItem("campusride_current_page");
-        if (saved && validPages.includes(saved)) {
+        if (saved && VALID_PAGES.includes(saved)) {
           if (initialSession?.user && saved === "auth") {
+            syncBrowserUrl("find", { replace: true });
             return "find";
           }
+          syncBrowserUrl(saved, { replace: true });
           return saved;
         }
       } catch {}
     }
+    syncBrowserUrl("find", { replace: true });
     return "find";
   });
 
   const [profile, setProfile] = useState(initialProfile);
+  const [selectedRideId, setSelectedRideId] = useState(() => {
+    if (initialRoute.rideId) {
+      try {
+        sessionStorage.setItem("campusride_selected_ride_id", initialRoute.rideId);
+      } catch {}
+      return initialRoute.rideId;
+    }
+    try {
+      return sessionStorage.getItem("campusride_selected_ride_id") || null;
+    } catch {
+      return null;
+    }
+  });
   const [appReviews, setAppReviews] = useState(() => getCachedAppReviews());
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(() => {
@@ -296,26 +381,24 @@ export default function App() {
     };
   }, [applySession]);
 
-  // Synchronize page on browser back/forward or direct hash/path change
+  // Synchronize page on browser back/forward or direct path change
   useEffect(() => {
     function handleLocationSync() {
-      const hash = window.location.hash.replace("#", "").trim().toLowerCase();
-      const path = window.location.pathname.replace(/^\//, "").trim().toLowerCase();
-      if (hash) {
-        if (hash === "legal") {
-          setPage("legal");
-        } else if (["find", "dashboard", "offer", "trips", "auth"].includes(hash)) {
-          setPage(hash === "dashboard" ? "find" : hash);
-        }
-      } else if (path === "legal") {
-        window.history.replaceState(null, "", "/#legal");
-        setPage("legal");
+      const parsed = parseLocationRoute();
+      if (parsed.rideId) {
+        setSelectedRideId(parsed.rideId);
+        try {
+          sessionStorage.setItem("campusride_selected_ride_id", parsed.rideId);
+        } catch {}
+      }
+      if (parsed.page) {
+        setPage(parsed.page);
+      } else {
+        setPage("find");
       }
     }
-    window.addEventListener("hashchange", handleLocationSync);
     window.addEventListener("popstate", handleLocationSync);
     return () => {
-      window.removeEventListener("hashchange", handleLocationSync);
       window.removeEventListener("popstate", handleLocationSync);
     };
   }, []);
@@ -494,7 +577,7 @@ export default function App() {
               const chunk = providerIds.slice(i, i + 50);
               const { data: profs } = await supabase
                 .from("profiles")
-                .select("id, full_name, gender")
+                .select("id, full_name, gender, registration_number")
                 .in("id", chunk);
 
               (profs || []).forEach((p) => {
@@ -516,6 +599,7 @@ export default function App() {
           return {
             ...r,
             provider_name: prof?.full_name || (isOwn ? profile?.full_name : null) || "SRM Student",
+            provider_reg_no: prof?.registration_number || (isOwn ? profile?.registration_number : null) || r.provider_reg_no || null,
             provider_gender: pGender,
             provider_profile: prof || (isOwn ? profile : null),
           };
@@ -1174,7 +1258,7 @@ export default function App() {
       setPage("find");
       try {
         localStorage.setItem("campusride_current_page", "find");
-        window.location.hash = "find";
+        syncBrowserUrl("find", { replace: true });
       } catch {}
 
       // Immediately refresh active rides, expired trips, and user trips with authenticated session
@@ -1251,7 +1335,7 @@ export default function App() {
       setPage("find");
       try {
         localStorage.setItem("campusride_current_page", "find");
-        window.location.hash = "find";
+        syncBrowserUrl("find", { replace: true });
       } catch {}
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
@@ -1287,7 +1371,7 @@ export default function App() {
 
       try {
         localStorage.removeItem("campusride_current_page");
-        if (window.location.hash) window.location.hash = "find";
+        syncBrowserUrl("find", { replace: true });
       } catch {}
 
       setPage("find");
@@ -1354,7 +1438,7 @@ export default function App() {
       if (error) throw error;
 
       // Trigger automatic background notification to students subscribed to ride alerts on this route
-      const SILENCE_RIDE_ALERT_EMAILS = true;
+      const SILENCE_RIDE_ALERT_EMAILS = false;
       if (!SILENCE_RIDE_ALERT_EMAILS && newInsertedRide?.id) {
         supabase.functions.invoke("registration-email-otp", {
           body: {
@@ -1586,14 +1670,17 @@ export default function App() {
         });
 
         // Trigger email notification to the driver (silent background call - strictly Full Name only, no phone or reg no)
-        supabase.functions.invoke("registration-email-otp", {
-          body: {
-            action: "notify_ride_requested",
-            ride_id: ride.id,
-            passenger_name: profile?.full_name || user?.user_metadata?.full_name || "SRM Student",
-            seats_requested: seatsRequested,
-          },
-        }).catch((e) => console.error("Driver notification error:", e));
+        const SILENCE_BOOKING_EMAILS = false;
+        if (!SILENCE_BOOKING_EMAILS) {
+          supabase.functions.invoke("registration-email-otp", {
+            body: {
+              action: "notify_ride_requested",
+              ride_id: ride.id,
+              passenger_name: profile?.full_name || user?.user_metadata?.full_name || "SRM Student",
+              seats_requested: seatsRequested,
+            },
+          }).catch((e) => console.error("Driver notification error:", e));
+        }
 
         setNotice(`Seat request sent to the vehicle sharer for ${pickupLoc} → ${dropoffLoc}.`);
         await loadMyTrips(true);
@@ -1653,7 +1740,8 @@ export default function App() {
       }
 
       // If accepted, trigger email notification to the passenger (silent background call - strictly Full Name only, no phone or reg no)
-      if (isAccept) {
+      const SILENCE_ACCEPT_EMAILS = false;
+      if (isAccept && !SILENCE_ACCEPT_EMAILS) {
         supabase.functions.invoke("registration-email-otp", {
           body: {
             action: "notify_ride_accepted",
@@ -2028,24 +2116,26 @@ export default function App() {
     }
   }
 
-  function handleNavigate(nextPage) {
+  function handleNavigate(nextPage, options = {}) {
     setNotice("");
     setErrorMessage("");
 
     const targetPage = nextPage === "dashboard" ? "find" : nextPage;
+    const rideId = options?.rideId || selectedRideId || null;
 
     if (targetPage === "registrations") {
       setPage("find");
+      syncBrowserUrl("find");
       return;
     }
 
-    if (["offer", "trips"].includes(targetPage)) {
+    if (["offer", "trips", "profile"].includes(targetPage)) {
       if (authLoading) {
         // Session restoration in flight; do not prematurely redirect to login
         setPage(targetPage);
         try {
           localStorage.setItem("campusride_current_page", targetPage);
-          window.location.hash = targetPage;
+          syncBrowserUrl(targetPage);
         } catch {}
         return;
       }
@@ -2053,7 +2143,7 @@ export default function App() {
         setPage("auth");
         try {
           localStorage.setItem("campusride_current_page", "auth");
-          window.location.hash = "auth";
+          syncBrowserUrl("auth");
         } catch {}
         setNotice("Please log in to continue.");
         return;
@@ -2063,11 +2153,7 @@ export default function App() {
     setPage(targetPage);
     try {
       localStorage.setItem("campusride_current_page", targetPage);
-      if (window.location.pathname !== "/" && window.location.pathname !== "") {
-        window.history.pushState(null, "", "/#" + targetPage);
-      } else {
-        window.location.hash = targetPage;
-      }
+      syncBrowserUrl(targetPage, { rideId });
     } catch {}
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -2084,18 +2170,18 @@ export default function App() {
       setPage("find");
       try {
         localStorage.setItem("campusride_current_page", "find");
-        window.location.hash = "find";
+        syncBrowserUrl("find", { replace: true });
       } catch {}
     }
   }, [authLoading, user, page]);
 
   // If session is confirmed genuinely absent and user is on a protected page, show login
   useEffect(() => {
-    if (!authLoading && !user && ["offer", "trips"].includes(page)) {
+    if (!authLoading && !user && ["offer", "trips", "profile"].includes(page)) {
       setPage("auth");
       try {
         localStorage.setItem("campusride_current_page", "auth");
-        window.location.hash = "auth";
+        syncBrowserUrl("auth", { replace: true });
       } catch {}
       setNotice("Please log in to continue.");
     }
@@ -2109,6 +2195,26 @@ export default function App() {
     if (!user?.id) return null;
     return appReviews.find((r) => r.user_id === user.id) || null;
   }, [appReviews, user?.id]);
+
+  const selectedRide = useMemo(() => {
+    if (!selectedRideId) return null;
+    const key = String(selectedRideId).replace(/-/g, "").toLowerCase();
+    const matchesRide = (r) => {
+      if (!r?.id) return false;
+      const compactId = String(r.id).replace(/-/g, "").toLowerCase();
+      return compactId === key || compactId.startsWith(key);
+    };
+    return rides.find(matchesRide) || myRides.find(matchesRide) || null;
+  }, [rides, myRides, selectedRideId]);
+
+  function handleSelectRide(ride) {
+    if (!ride?.id) return;
+    setSelectedRideId(ride.id);
+    try {
+      sessionStorage.setItem("campusride_selected_ride_id", String(ride.id));
+    } catch {}
+    handleNavigate("ride-details", { rideId: ride });
+  }
 
   const loadAppReviews = useCallback(async () => {
     try {
@@ -2142,10 +2248,10 @@ export default function App() {
         authLoading={authLoading}
         profile={profile}
         onLogout={handleLogout}
-        onOpenProfile={() => setShowProfileModal(true)}
+        onOpenProfile={() => handleNavigate("profile")}
         onOpenReview={() => setShowReviewModal(true)}
         myAppReview={myAppReview}
-        isProfileOpen={showProfileModal}
+        isProfileOpen={page === "profile" || showProfileModal}
         pendingRequestsCount={pendingIncomingCount}
       />
 
@@ -2195,6 +2301,7 @@ export default function App() {
             onRefresh={handleRefresh}
             onOfferRideClick={() => handleNavigate("offer")}
             onNavigateAuth={() => handleNavigate("auth")}
+            onSelectRide={handleSelectRide}
             appReviews={appReviews}
             myAppReview={myAppReview}
             onOpenReview={() => setShowReviewModal(true)}
@@ -2237,6 +2344,37 @@ export default function App() {
             user={user}
             onOpenReview={() => setShowReviewModal(true)}
             onNavigateAuth={() => handleNavigate("auth")}
+          />
+        )}
+
+        {page === "profile" && user && (
+          <div className="profile-page-tab">
+            <ProfileOnboarding
+              user={user}
+              initialProfile={profile}
+              isModal={false}
+              onSave={(updatedProfile) => {
+                if (user?.id) {
+                  cacheUserProfile(user.id, updatedProfile);
+                }
+                setProfile(updatedProfile);
+                setNotice("Profile updated successfully!");
+              }}
+            />
+          </div>
+        )}
+
+        {page === "ride-details" && (
+          <RideDetailsPage
+            ride={selectedRide}
+            user={user}
+            authLoading={authLoading}
+            dataLoading={dataLoading}
+            busy={busy}
+            isRequested={selectedRide ? requestedRideIds?.has(selectedRide.id) : false}
+            bookingStatus={selectedRide ? userBookings?.[selectedRide.id]?.status || null : null}
+            onBack={() => handleNavigate("find")}
+            onBook={handleBookRide}
           />
         )}
 

@@ -1,4 +1,4 @@
-import { Star, LogIn, MessageSquare } from "lucide-react";
+import { Star, LogIn } from "lucide-react";
 
 function formatReviewDate(value) {
   if (!value) return "";
@@ -32,9 +32,17 @@ export default function ReviewsPage({
     <div className="reviews-page">
       <div className="trips-header-row">
         <div>
-          <span className="eyebrow">COMMUNITY FEEDBACK</span>
-          <h1>CampusRide Reviews</h1>
-          <p>See what SRM University-AP students say about CampusRide.</p>
+          <h1>
+            Reviews
+            {avgRating && (
+              <span className="reviews-inline-avg">
+                <Star size={16} color="#f59e0b" fill="#f59e0b" />
+                <span>{avgRating}</span>
+                <small>({appReviews.length})</small>
+              </span>
+            )}
+          </h1>
+          <p>Feedback from SRM-AP students.</p>
         </div>
 
         {user ? (
@@ -43,9 +51,9 @@ export default function ReviewsPage({
             className="button button-primary"
             onClick={onOpenReview}
           >
-            <Star size={16} fill={myAppReview ? "currentColor" : "none"} />
+            <Star size={15} fill={myAppReview ? "currentColor" : "none"} />
             <span>
-              {myAppReview ? `Edit Your Review (${myAppReview.rating}★)` : "Rate the App"}
+              {myAppReview ? `Edit Review (${myAppReview.rating}★)` : "Rate CampusRide"}
             </span>
           </button>
         ) : (
@@ -60,47 +68,10 @@ export default function ReviewsPage({
         )}
       </div>
 
-      {/* Overall Rating Summary Card */}
-      <div className="reviews-summary-card">
-        <div className="reviews-summary-score">
-          <Star size={26} color="#f59e0b" fill="#f59e0b" />
-          <strong>{avgRating || "—"}</strong>
-          <span>/ 5</span>
-        </div>
-        <div className="reviews-summary-meta">
-          <strong>
-            {appReviews.length}{" "}
-            {appReviews.length === 1 ? "Student Review" : "Student Reviews"}
-          </strong>
-          <small>
-            {user
-              ? myAppReview
-                ? `You rated CampusRide ${myAppReview.rating}★`
-                : "Tap 'Rate the App' above to share your feedback"
-              : "Log in with your SRM-AP account to submit a rating"}
-          </small>
-        </div>
-      </div>
-
-      {/* Reviews List */}
       {appReviews.length === 0 ? (
         <div className="empty-state">
-          <div className="empty-icon">
-            <MessageSquare size={28} />
-          </div>
           <h3>No reviews yet</h3>
-          <p>Be the first SRM-AP student to rate CampusRide!</p>
-          {user && (
-            <button
-              type="button"
-              className="button button-primary"
-              onClick={onOpenReview}
-              style={{ marginTop: "12px" }}
-            >
-              <Star size={15} />
-              <span>Rate the App</span>
-            </button>
-          )}
+          <p>Be the first to leave a rating.</p>
         </div>
       ) : (
         <div className="app-reviews-grid">
@@ -134,11 +105,9 @@ export default function ReviewsPage({
                 </div>
 
                 {rev.comment ? (
-                  <p className="app-review-comment">"{rev.comment}"</p>
+                  <p className="app-review-comment">{rev.comment}</p>
                 ) : (
-                  <p className="app-review-comment muted">
-                    Rated {rev.rating} out of 5 stars
-                  </p>
+                  <p className="app-review-comment muted">Rated {rev.rating}/5</p>
                 )}
 
                 {(rev.updated_at || rev.created_at) && (

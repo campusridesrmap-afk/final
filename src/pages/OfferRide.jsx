@@ -195,11 +195,9 @@ export default function OfferRide({
   return (
     <div className="offer-ride-page">
       <div className="form-heading">
-        <span className="eyebrow">SRM-AP RIDESHARE</span>
         <h1>Offer a Ride</h1>
         <p>
-          Share your daily commute or weekend journey with fellow students. Add via stops
-          so co-riders along your path can easily join!
+          Post your route and available seats for fellow SRM-AP students.
         </p>
 
         {routeData && (

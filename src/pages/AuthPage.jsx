@@ -139,6 +139,12 @@ export default function AuthPage({
     }
     if (otpCooldown > 0) return;
 
+    const PAUSE_OTP_EMAILS = false;
+    if (PAUSE_OTP_EMAILS) {
+      setOtpError("Verification OTP emails are temporarily paused during maintenance.");
+      return;
+    }
+
     setOtpSending(true);
 
     // After exactly 3 seconds, open the clean OTP box!
@@ -704,11 +710,9 @@ export default function AuthPage({
             <small style={{ fontSize: "12px", color: "var(--muted)" }}>SRM University-AP Carpooling</small>
           </div>
         </div>
-        <span className="eyebrow">SRM UNIVERSITY-AP COMMUNITY</span>
-        <h1>Authorized Campus Carpooling</h1>
+        <h1>SRM-AP Campus Carpooling</h1>
         <p>
-          Secure ride-sharing exclusively for SRM University-AP students, faculty,
-          and staff. Log in with your campus credentials to search or manage rides.
+          Sign in with your SRM University-AP account to search, offer, or book rides.
         </p>
 
         <div className="auth-features">

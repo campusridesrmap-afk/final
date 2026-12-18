@@ -31,9 +31,8 @@ export default function MyTrips({
     <div className="my-trips-page">
       <div className="trips-header-row">
         <div>
-          <span className="eyebrow">YOUR TRIPS DASHBOARD</span>
-          <h1>My Rides & Requests</h1>
-          <p>Manage your offered rides, accept co-rider requests, and track your bookings.</p>
+          <h1>My Trips</h1>
+          <p>Manage your offered rides, requests, and bookings.</p>
         </div>
 
         <button
