@@ -49,7 +49,9 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   const isCachedMediaOrLogo =
     url.origin === self.location.origin &&
-    (url.pathname.startsWith("/gallery/") || LOGO_ASSETS.includes(url.pathname));
+    (url.pathname.startsWith("/gallery/") ||
+      url.pathname.startsWith("/banners/") ||
+      LOGO_ASSETS.includes(url.pathname));
 
   if (isCachedMediaOrLogo) {
     event.respondWith(

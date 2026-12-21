@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import LocationAutocomplete from "../components/LocationAutocomplete";
 import RideCard from "../components/RideCard";
+import HeroBannerCarousel from "../components/HeroBannerCarousel";
 import { findMatchingStops } from "../lib/routeMatching";
 import { supabase } from "../lib/supabase";
 import {
@@ -315,28 +316,26 @@ export default function FindRide({
   return (
     <div className="find-ride-page">
       {/* Hero Banner */}
-      <section className="hero">
-        <div className="hero-content">
-          <h1>
-            Find a ride. <span>Split costs.</span>
-          </h1>
-          <p>
-            Students heading across Vijayawada, Guntur, Mangalagiri, Tadepalli, and campus.
-          </p>
+      <HeroBannerCarousel>
+        <h1>
+          Find a ride. <span>Split costs.</span>
+        </h1>
+        <p>
+          Students heading across Vijayawada, Guntur, Mangalagiri, Tadepalli, and campus.
+        </p>
 
-          <div className="hero-stats-row">
-            <div className="stat-pill">
-              <strong>{activeUpcomingRides.length}</strong> active rides
-            </div>
-            <div className="stat-pill">
-              <strong>100%</strong> campus community
-            </div>
-            <div className="stat-pill">
-              <strong>₹0</strong> booking fees
-            </div>
+        <div className="hero-stats-row">
+          <div className="stat-pill">
+            <strong>{activeUpcomingRides.length}</strong> active rides
+          </div>
+          <div className="stat-pill">
+            <strong>100%</strong> campus community
+          </div>
+          <div className="stat-pill">
+            <strong>₹0</strong> booking fees
           </div>
         </div>
-      </section>
+      </HeroBannerCarousel>
 
       {/* Search & Filter Toolbar */}
       <section className="search-section">

@@ -6698,16 +6698,120 @@ html.dark .ride-details-route-box {
 /* Compact Clean Hero Without Floating Orbit Illustration */
 .hero {
   grid-template-columns: 1fr !important;
-  padding: 26px 28px !important;
+  padding: 26px 28px 20px !important;
+  min-height: 213px;
 }
 
 .hero-content {
+  position: relative;
+  z-index: 2;
   max-width: 100% !important;
+}
+
+/* Promotional Hero Background Carousel */
+.hero-carousel {
+  isolation: isolate;
+}
+
+.hero-bg-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero-bg-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 800ms cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity;
+}
+
+.hero-bg-slide.is-active {
+  opacity: 1;
+}
+
+.hero-scrim-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--hero-scrim, linear-gradient(90deg, rgba(15, 34, 84, 0.92) 0%, rgba(30, 64, 175, 0.78) 40%, rgba(37, 99, 235, 0) 70%));
+  transition: background 800ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hero-carousel h1,
+.hero-carousel p {
+  text-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+}
+
+.hero-carousel-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.hero-carousel-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+  cursor: pointer;
+  transition: width 300ms ease, background-color 300ms ease, opacity 300ms ease;
+}
+
+.hero-carousel-dot:hover {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.hero-carousel-dot.is-active {
+  width: 22px;
+  background: #ffffff;
+}
+
+.hero-carousel-dot:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .hero-bg-slide {
+    object-position: 78% center !important;
+  }
+
+  .hero-scrim-layer {
+    background: var(--hero-scrim-mobile, linear-gradient(135deg, rgba(15, 34, 84, 0.92) 0%, rgba(30, 64, 175, 0.78) 55%, rgba(37, 99, 235, 0.38) 100%));
+  }
 }
 
 @media (max-width: 640px) {
   .hero {
-    padding: 20px 18px !important;
+    padding: 20px 18px 16px !important;
+    min-height: 200px;
+  }
+
+  .hero-bg-slide {
+    object-position: 74% center !important;
+  }
+
+  .hero-carousel-dots {
+    margin-top: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg-slide,
+  .hero-scrim-layer,
+  .hero-carousel-dot {
+    transition: none !important;
   }
 }
 
