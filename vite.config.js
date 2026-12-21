@@ -60,7 +60,10 @@ function renderStaticPageHtml(baseHtml, { title, description, canonicalUrl, extr
     html = html.replace('</head>', `  ${extraHeadHtml}\n</head>`);
   }
 
-  return html.replace('<div id="root"></div>', `<div id="root">${bodyHtml}</div>`);
+  return html.replace(
+    '<div id="root"></div>',
+    `<div id="root"></div>\n  <noscript>${bodyHtml}\n  </noscript>`
+  );
 }
 
 function prerenderSeoRoutesPlugin() {
