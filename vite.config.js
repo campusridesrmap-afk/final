@@ -76,24 +76,26 @@ function prerenderSeoRoutesPlugin() {
 
       // 1. Prerender /find and root index.html
       const findBody = `
-        <main class="app-shell">
-          <header>
-            <img src="/logo" alt="CampusRide official logo" width="1214" height="1214" />
-            <h1>${escapeHtml(FIND_TITLE)}</h1>
-            <p>Ride Together, Go Further.</p>
-            <p>${escapeHtml(FIND_DESC)}</p>
-            <nav aria-label="Primary">
-              <a href="/find">Find Ride</a>
-              <a href="/gallery">Media &amp; Gallery</a>
-              <a href="/rate">Rate</a>
-              <a href="/legal">Legal &amp; Policies</a>
-            </nav>
+        <main class="app-shell" style="max-width:1120px;margin:0 auto;padding:16px 20px;font-family:Inter,system-ui,-apple-system,sans-serif;">
+          <header style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+            <img src="/logo" alt="CampusRide official logo" width="40" height="40" style="width:40px;height:40px;border-radius:9999px;object-fit:cover;flex-shrink:0;" />
+            <div>
+              <h1 style="margin:0;font-size:1.125rem;line-height:1.3;">${escapeHtml(FIND_TITLE)}</h1>
+              <p style="margin:2px 0 0;font-size:0.875rem;opacity:0.75;">Ride Together, Go Further.</p>
+            </div>
           </header>
-          <section aria-label="About CampusRide">
-            <h2>Student Ride Sharing for SRM University-AP</h2>
-            <p>Find or offer rides between SRM University-AP campus, Mangalagiri, Vijayawada, and Guntur with fellow students.</p>
+          <p style="margin:0 0 12px;font-size:0.95rem;line-height:1.5;">${escapeHtml(FIND_DESC)}</p>
+          <nav aria-label="Primary" style="display:flex;gap:12px;flex-wrap:wrap;font-size:0.9rem;">
+            <a href="/find">Find Ride</a>
+            <a href="/gallery">Media &amp; Gallery</a>
+            <a href="/rate">Rate</a>
+            <a href="/legal">Legal &amp; Policies</a>
+          </nav>
+          <section aria-label="About CampusRide" style="margin-top:20px;">
+            <h2 style="font-size:1rem;margin:0 0 6px;">Student Ride Sharing for SRM University-AP</h2>
+            <p style="margin:0;font-size:0.9rem;opacity:0.85;">Find or offer rides between SRM University-AP campus, Mangalagiri, Vijayawada, and Guntur with fellow students.</p>
           </section>
-          <footer>
+          <footer style="margin-top:24px;font-size:0.85rem;opacity:0.75;">
             <p>Built exclusively for the SRM University-AP campus community.</p>
           </footer>
         </main>`;
@@ -129,11 +131,13 @@ function prerenderSeoRoutesPlugin() {
 
       const figuresHtml = GALLERY_ITEMS.map(
         (item) => `
-          <figure>
-            <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt)}" width="${item.width}" height="${item.height}" />
-            <figcaption>
-              <h2>${escapeHtml(item.title)}</h2>
-              <p>${escapeHtml(item.caption)}</p>
+          <figure class="gallery-card">
+            <div class="gallery-media-frame">
+              <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt)}" width="${item.width}" height="${item.height}" class="gallery-media-asset" style="max-width:100%;height:auto;display:block;" />
+            </div>
+            <figcaption class="gallery-card-body">
+              <h2 class="gallery-card-title">${escapeHtml(item.title)}</h2>
+              <p class="gallery-card-caption">${escapeHtml(item.caption)}</p>
             </figcaption>
           </figure>`
       ).join('\n');
@@ -141,16 +145,13 @@ function prerenderSeoRoutesPlugin() {
       const galleryBody = `
         <main class="gallery-page">
           <header class="gallery-header">
-            <h1>${escapeHtml(GALLERY_TITLE)}</h1>
-            <p>Explore our posters, campaigns and community moments.</p>
-            <p>Ride Together, Go Further.</p>
-            <nav aria-label="Primary">
-              <a href="/find">Find Ride</a>
-              <a href="/rate">Rate</a>
-              <a href="/legal">Legal &amp; Policies</a>
-            </nav>
+            <div>
+              <h1>${escapeHtml(GALLERY_TITLE)}</h1>
+              <p class="gallery-subtitle">Explore our posters, campaigns and community moments.</p>
+              <p class="gallery-tagline">Ride Together, Go Further.</p>
+            </div>
           </header>
-          <section aria-label="CampusRide Media Gallery">
+          <section class="gallery-grid" aria-label="CampusRide Media Gallery">
             ${figuresHtml}
           </section>
         </main>`;
