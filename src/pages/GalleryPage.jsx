@@ -1,12 +1,21 @@
 import { useEffect, useState } from "react";
 import { Download, Share2, Maximize2, X, ChevronLeft, ChevronRight, Check } from "lucide-react";
 import { GALLERY_ITEMS } from "../data/galleryData";
+import {
+  isGalleryImageCached,
+  markGalleryImageCached,
+  warmGalleryCache,
+} from "../lib/galleryCache";
 
 const SITE_ORIGIN = "https://campusridesrmap.vercel.app";
 
 export default function GalleryPage() {
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
+
+  useEffect(() => {
+    return warmGalleryCache(GALLERY_ITEMS);
+  }, []);
 
   const activeLightboxItem =
     lightboxIndex !== null && GALLERY_ITEMS[lightboxIndex]
@@ -84,8 +93,9 @@ export default function GalleryPage() {
                 alt={item.alt}
                 width={item.width}
                 height={item.height}
-                loading={idx < 2 ? "eager" : "lazy"}
+                loading={idx < 2 || isGalleryImageCached(item.src) ? "eager" : "lazy"}
                 decoding="async"
+                onLoad={() => markGalleryImageCached(item.src)}
                 className="gallery-media-asset"
               />
               <span className="gallery-preview-hint" aria-hidden="true">
