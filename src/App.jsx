@@ -11,7 +11,9 @@ import MyTrips from "./pages/MyTrips";
 import AuthPage from "./pages/AuthPage";
 import ReviewsPage from "./pages/ReviewsPage";
 import RideDetailsPage from "./pages/RideDetailsPage";
+import GalleryPage from "./pages/GalleryPage";
 import LegalPage from "./pages/LegalPage";
+import { GALLERY_ITEMS } from "./data/galleryData";
 import RideActionConfirmModal from "./components/RideActionConfirmModal";
 import AppReviewModal from "./components/AppReviewModal";
 import InstallAppBanner from "./components/InstallAppBanner";
@@ -62,7 +64,7 @@ function getErrorMessage(error) {
   return error.message || "Something went wrong. Please try again.";
 }
 
-const VALID_PAGES = ["find", "dashboard", "offer", "trips", "reviews", "profile", "ride-details", "auth", "legal"];
+const VALID_PAGES = ["find", "dashboard", "offer", "trips", "reviews", "profile", "ride-details", "gallery", "auth", "legal"];
 
 function buildRidePath(rideOrId) {
   if (!rideOrId) return "/find";
@@ -106,7 +108,7 @@ function parseLocationRoute() {
   const seg = lowerPath.replace(/^\//, "");
   if (seg === "find" || seg === "dashboard") return { page: "find", rideId: null };
   if (seg === "rate" || seg === "reviews") return { page: "reviews", rideId: null };
-  if (["offer", "trips", "profile", "auth", "legal"].includes(seg)) {
+  if (["offer", "trips", "profile", "gallery", "auth", "legal"].includes(seg)) {
     return { page: seg, rideId: null };
   }
 
@@ -2196,6 +2198,79 @@ export default function App() {
     return appReviews.find((r) => r.user_id === user.id) || null;
   }, [appReviews, user?.id]);
 
+  // Dynamic SEO metadata (title, description, canonical, Open Graph, ImageGallery JSON-LD)
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const siteOrigin = "https://campusridesrmap.vercel.app";
+    const isGallery = page === "gallery";
+    const title = isGallery
+      ? "CampusRide — Media & Gallery | Posters, Branding & Campaigns"
+      : "CampusRide — SRM University-AP Student Carpooling";
+    const description = isGallery
+      ? "Explore CampusRide posters, student ride-sharing campaigns, community moments, and official SRM University-AP carpooling branding."
+      : "Verified student carpooling and ridesharing platform for SRM University-AP. Multi-stop routes, direct WhatsApp contact sharing, and fair cost splitting.";
+    const canonicalUrl = `${siteOrigin}${getRouteUrl(page, selectedRideId)}`;
+
+    document.title = title;
+
+    const setMeta = (attr, key, content) => {
+      let el = document.querySelector(`meta[${attr}="${key}"]`);
+      if (!el) {
+        el = document.createElement("meta");
+        el.setAttribute(attr, key);
+        document.head.appendChild(el);
+      }
+      el.setAttribute("content", content);
+    };
+
+    setMeta("name", "description", description);
+    setMeta("property", "og:title", title);
+    setMeta("property", "og:description", description);
+    setMeta("property", "og:url", canonicalUrl);
+
+    let canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (!canonicalEl) {
+      canonicalEl = document.createElement("link");
+      canonicalEl.setAttribute("rel", "canonical");
+      document.head.appendChild(canonicalEl);
+    }
+    canonicalEl.setAttribute("href", canonicalUrl);
+
+    const ldId = "campusride-gallery-jsonld";
+    const existingLd = document.getElementById(ldId);
+    if (isGallery) {
+      const ldScript = existingLd || document.createElement("script");
+      ldScript.id = ldId;
+      ldScript.type = "application/ld+json";
+      ldScript.textContent = JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "ImageGallery",
+        name: "CampusRide — Media & Gallery",
+        description,
+        url: `${siteOrigin}/gallery`,
+        publisher: {
+          "@type": "Organization",
+          name: "CampusRide",
+          url: siteOrigin,
+          logo: `${siteOrigin}/gallery/campusride-official-logo.webp`,
+        },
+        associatedMedia: GALLERY_ITEMS.filter((item) => item.type === "image").map((item) => ({
+          "@type": "ImageObject",
+          name: item.title,
+          caption: item.caption,
+          description: item.alt,
+          contentUrl: `${siteOrigin}${item.src}`,
+          url: `${siteOrigin}/gallery`,
+          width: item.width,
+          height: item.height,
+        })),
+      });
+      if (!existingLd) document.head.appendChild(ldScript);
+    } else if (existingLd) {
+      existingLd.remove();
+    }
+  }, [page, selectedRideId]);
+
   const selectedRide = useMemo(() => {
     if (!selectedRideId) return null;
     const key = String(selectedRideId).replace(/-/g, "").toLowerCase();
@@ -2387,6 +2462,10 @@ export default function App() {
           />
         )}
 
+        {page === "gallery" && (
+          <GalleryPage />
+        )}
+
         {page === "legal" && (
           <LegalPage onNavigate={handleNavigate} />
         )}
@@ -2413,18 +2492,31 @@ export default function App() {
           </div>
 
           <div className="footer-meta">
-            <span>Travel responsibly • Wear helmets & seatbelts</span>
+            <span>Travel responsibly • Wear helmets &amp; seatbelts</span>
             <p>Built exclusively for the SRM University-AP campus community.</p>
-            <a
-              href="#legal"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavigate("legal");
-              }}
-              className="footer-legal-link"
-            >
-              Legal & Policies
-            </a>
+            <div className="footer-links-row">
+              <a
+                href="/gallery"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavigate("gallery");
+                }}
+                className="footer-legal-link"
+              >
+                Media &amp; Gallery
+              </a>
+              <span aria-hidden="true">•</span>
+              <a
+                href="/legal"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavigate("legal");
+                }}
+                className="footer-legal-link"
+              >
+                Legal &amp; Policies
+              </a>
+            </div>
           </div>
         </footer>
       </main>

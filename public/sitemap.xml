@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
+  <url>
+    <loc>https://campusridesrmap.vercel.app/find</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://campusridesrmap.vercel.app/gallery</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://campusridesrmap.vercel.app/gallery/campusride-official-logo.webp</image:loc>
+      <image:title>CampusRide Official Logo</image:title>
+      <image:caption>Official CampusRide emblem featuring the Ride Together, Go Further tagline for SRM University-AP student carpooling.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://campusridesrmap.vercel.app/gallery/campusride-register-poster.webp</image:loc>
+      <image:title>CampusRide Registration Poster</image:title>
+      <image:caption>Promotional poster inviting SRM University-AP students to register and share campus commutes on CampusRide.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://campusridesrmap.vercel.app/gallery/campusride-story-poster.webp</image:loc>
+      <image:title>CampusRide Story Poster</image:title>
+      <image:caption>Vertical story poster highlighting CampusRide student ride sharing across Vijayawada, Guntur, Mangalagiri, and campus.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://campusridesrmap.vercel.app/gallery/campusride-connected-campus-journeys.webp</image:loc>
+      <image:title>Connected Campus Journeys</image:title>
+      <image:caption>CampusRide campaign poster showcasing connected student journeys across SRM University-AP routes.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://campusridesrmap.vercel.app/gallery/campusride-your-campus-ride-partner.webp</image:loc>
+      <image:title>Your Campus Ride Partner</image:title>
+      <image:caption>CampusRide promotional graphic highlighting reliable peer-to-peer student carpooling.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://campusridesrmap.vercel.app/gallery/campusride-go-green-together.webp</image:loc>
+      <image:title>Go Green Together</image:title>
+      <image:caption>CampusRide sustainability poster encouraging eco-friendly shared student rides and reduced campus traffic.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://campusridesrmap.vercel.app/gallery/campusride-neon-night-campus-journey.webp</image:loc>
+      <image:title>Neon Night Campus Journey</image:title>
+      <image:caption>CampusRide evening commute campaign poster for students travelling between campus and nearby cities.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://campusridesrmap.vercel.app/gallery/campusride-made-easy-on-campus.webp</image:loc>
+      <image:title>Made Easy on Campus</image:title>
+      <image:caption>CampusRide promotional poster showing how simple it is to find or offer a ride on campus.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://campusridesrmap.vercel.app/gallery/campusride-save-daily-commute-poster.webp</image:loc>
+      <image:title>Save on Your Daily Commute</image:title>
+      <image:caption>CampusRide poster inviting SRM University-AP vehicle owners to post rides, split travel costs, and go green.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://campusridesrmap.vercel.app/gallery/campusride-vacant-seat-ride-share-poster.webp</image:loc>
+      <image:title>Got a Vacant Seat?</image:title>
+      <image:caption>CampusRide campaign poster encouraging students driving to SRM University-AP to share vacant seats with peers.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://campusridesrmap.vercel.app/gallery/campusride-ride-sharers-needed-poster.webp</image:loc>
+      <image:title>Ride Sharers, We Need You!</image:title>
+      <image:caption>CampusRide community drive poster calling SRM AP students travelling out of campus to post upcoming rides.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://campusridesrmap.vercel.app/gallery/campusride-weekend-trips-srm-ap-poster.webp</image:loc>
+      <image:title>Weekend Trips Around Vijayawada and Mangalagiri</image:title>
+      <image:caption>CampusRide weekend poster featuring student ride sharing to Trendset Mall, PVP Square, Undavalli Caves, Prakasam Barrage, and Mangalagiri.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://campusridesrmap.vercel.app/gallery/campusride-dasara-travel-together-poster.webp</image:loc>
+      <image:title>Going Home for Dasara?</image:title>
+      <image:caption>CampusRide Dasara travel poster helping SRM AP students share cabs, autos, bikes, and cars on holiday routes.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://campusridesrmap.vercel.app/gallery/campusride-happy-dussehra-back-to-campus-poster.webp</image:loc>
+      <image:title>Happy Dussehra - Back to Campus</image:title>
+      <image:caption>CampusRide Dussehra campaign poster welcoming SRM University-AP students back to campus after the holidays.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://campusridesrmap.vercel.app/gallery/campusride-happy-diwali-poster.webp</image:loc>
+      <image:title>Happy Diwali from CampusRide</image:title>
+      <image:caption>CampusRide Diwali greeting poster wishing students happiness, safe rides, and new journeys ahead.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://campusridesrmap.vercel.app/gallery/campusride-happy-halloween-poster.webp</image:loc>
+      <image:title>Happy Halloween from CampusRide</image:title>
+      <image:caption>CampusRide seasonal Halloween greeting poster shared with the campus community.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://campusridesrmap.vercel.app/rate</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://campusridesrmap.vercel.app/legal</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+</urlset>

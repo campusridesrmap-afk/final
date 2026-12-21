@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+Allow: /find
+Allow: /gallery
+Allow: /gallery/
+Allow: /rate
+Allow: /legal
+Disallow: /offer
+Disallow: /trips
+Disallow: /profile
+Disallow: /auth
+
+User-agent: Googlebot-Image
+Allow: /gallery/
+Allow: /cr.png
+Allow: /icon-512.png
+
+Sitemap: https://campusridesrmap.vercel.app/sitemap.xml
