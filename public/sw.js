@@ -8,6 +8,7 @@
 const CACHE_NAME = "campusride-v1";
 const GALLERY_CACHE = "campusride-gallery-v1";
 const LOGO_ASSETS = [
+  "/logo",
   "/gallery/campusride-official-logo.webp",
   "/cr.png",
   "/icon-192.png",

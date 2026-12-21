@@ -82,6 +82,7 @@ export function warmGalleryCache(items) {
 
 export function warmLogoCache() {
   return warmGalleryCache([
+    { src: "/logo" },
     { src: "/gallery/campusride-official-logo.webp" },
     { src: "/cr.png" },
     { src: "/icon-192.png" },

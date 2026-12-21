@@ -119,7 +119,36 @@ function prerenderGalleryPlugin() {
   };
 }
 
+function logoRoutePlugin() {
+  const serveLogo = (req, res, next) => {
+    const reqPath = (req.url || '').split('?')[0];
+    if (reqPath === '/logo') {
+      const logoFile = path.resolve(
+        process.cwd(),
+        'public/gallery/campusride-official-logo.webp'
+      );
+      if (fs.existsSync(logoFile)) {
+        res.setHeader('Content-Type', 'image/webp');
+        res.setHeader('Cache-Control', 'public, max-age=31536000, stale-while-revalidate=86400');
+        fs.createReadStream(logoFile).pipe(res);
+        return;
+      }
+    }
+    next();
+  };
+
+  return {
+    name: 'campusride-logo-route',
+    configureServer(server) {
+      server.middlewares.use(serveLogo);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(serveLogo);
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), prerenderGalleryPlugin()],
+  plugins: [react(), logoRoutePlugin(), prerenderGalleryPlugin()],
 });

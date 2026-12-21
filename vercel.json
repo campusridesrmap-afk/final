@@ -1,6 +1,15 @@
 {
   "headers": [
     {
+      "source": "/logo",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
       "source": "/gallery/(.*)",
       "headers": [
         {
@@ -20,6 +29,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/logo",
+      "destination": "/gallery/campusride-official-logo.webp"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"

@@ -1,2 +1,2 @@
-export const CAMPUS_RIDE_LOGO = "/gallery/campusride-official-logo.webp";
+export const CAMPUS_RIDE_LOGO = "/logo";
 export default CAMPUS_RIDE_LOGO;

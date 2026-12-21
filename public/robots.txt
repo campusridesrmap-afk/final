@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Allow: /find
+Allow: /logo
 Allow: /gallery
 Allow: /gallery/
 Allow: /rate
@@ -11,6 +12,7 @@ Disallow: /profile
 Disallow: /auth
 
 User-agent: Googlebot-Image
+Allow: /logo
 Allow: /gallery/
 Allow: /cr.png
 Allow: /icon-512.png
