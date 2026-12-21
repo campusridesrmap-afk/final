@@ -6782,28 +6782,27 @@ html.dark .ride-details-route-box {
   outline-offset: 2px;
 }
 
-@media (max-width: 900px) {
-  .hero-bg-slide {
-    object-position: 78% center !important;
+@media (max-width: 768px) {
+  .hero.hero-carousel {
+    padding: 22px 20px !important;
+    min-height: 0;
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%);
   }
 
-  .hero-scrim-layer {
-    background: var(--hero-scrim-mobile, linear-gradient(135deg, rgba(15, 34, 84, 0.92) 0%, rgba(30, 64, 175, 0.78) 55%, rgba(37, 99, 235, 0.38) 100%));
+  .hero-carousel .hero-bg-layer,
+  .hero-carousel .hero-scrim-layer,
+  .hero-carousel .hero-carousel-dots {
+    display: none;
+  }
+
+  .hero-carousel h1 {
+    margin-top: 0;
   }
 }
 
 @media (max-width: 640px) {
-  .hero {
-    padding: 20px 18px 16px !important;
-    min-height: 200px;
-  }
-
-  .hero-bg-slide {
-    object-position: 74% center !important;
-  }
-
-  .hero-carousel-dots {
-    margin-top: 12px;
+  .hero.hero-carousel {
+    padding: 20px 18px !important;
   }
 }
 
