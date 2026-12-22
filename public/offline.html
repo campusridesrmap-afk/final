@@ -18,63 +18,100 @@
   </script>
   <style>
     :root {
-      --blue: #2563eb; --blue-hover: #1d4ed8; --blue-light: #eff6ff;
-      --blue-border: #bfdbfe; --ink: #0f172a; --muted: #64748b;
-      --line: #e2e8f0; --surface: #ffffff; --bg: #f8fafc;
-      color-scheme: light;
-      font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --blue:#2563eb; --blue-hover:#1d4ed8; --accent:#2563eb; --ink:#0f172a;
+      --muted:#64748b; --line:#e2e8f0; --surface:#fff; --bg:#f8fafc;
+      --map-bg:#eaf2ff; --road:#fff; --block:#dce8fa; --park:#cce8df;
+      --pin:#2563eb; --pale:#bfdbfe; --status:#9a3412; --status-bg:#fff7ed;
+      color-scheme:light;
+      font-family:"DM Sans",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
     }
     [data-theme="dark"] {
-      --blue-light: #172c50; --blue-border: #284b86; --ink: #f8fafc;
-      --muted: #94a3b8; --line: #1e293b; --surface: #131d36; --bg: #0b1120;
-      color-scheme: dark;
+      --ink:#f8fafc; --muted:#a1afc3; --line:#26354c; --surface:#131d36; --bg:#0b1120;
+      --accent:#93c5fd; --map-bg:#142440; --road:#253954; --block:#1c304e; --park:#1b403e;
+      --pale:#385d8c; --status:#fed7aa; --status-bg:#37261d;
+      color-scheme:dark;
     }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid;
-      place-items: center; padding: 24px; background: var(--bg); color: var(--ink); }
-    main { width: min(100%, 420px); text-align: center; }
-    .brand { display: flex; align-items: center; justify-content: center; gap: 10px;
-      margin-bottom: 26px; font-size: 23px; font-weight: 800; letter-spacing: -0.8px; }
-    .brand img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
-    .brand span { color: var(--blue); }
-    .panel { padding: 36px 26px 28px; background: var(--surface); border: 1px solid var(--line);
-      border-radius: 24px; box-shadow: 0 12px 40px #0f172a09; }
-    .signal { position: relative; width: 84px; height: 84px; margin: 0 auto 24px;
-      display: grid; place-items: center; border-radius: 24px; border: 1px solid var(--blue-border);
-      background: var(--blue-light); color: var(--blue); }
-    [data-theme="dark"] .signal { color: #93c5fd; }
-    .arc { position: absolute; border: 3px solid transparent; border-top-color: currentColor; border-radius: 50%; }
-    .arc.one { width: 52px; height: 52px; top: 19px; }
-    .arc.two { width: 36px; height: 36px; top: 27px; }
-    .arc.three { width: 19px; height: 19px; top: 35px; }
-    .dot { width: 6px; height: 6px; background: currentColor; border-radius: 50%; position: absolute; top: 49px; }
-    .slash { position: absolute; width: 55px; height: 3px; background: currentColor;
-      border-radius: 2px; transform: rotate(45deg); box-shadow: 0 0 0 3px var(--blue-light); }
-    h1 { font-family: Manrope, system-ui, sans-serif; margin: 0 0 10px; font-size: clamp(24px, 6vw, 30px);
-      line-height: 1.2; letter-spacing: -0.8px; }
-    p { color: var(--muted); font-size: 15px; line-height: 1.6; margin: 0; }
-    button { width: 100%; border: 0; border-radius: 12px; background: var(--blue); color: #fff;
-      font: inherit; font-weight: 700; margin-top: 25px; min-height: 48px; padding: 12px 20px; cursor: pointer; }
-    button:hover { background: var(--blue-hover); }
-    button:focus-visible { outline: 3px solid #60a5fa; outline-offset: 3px; }
-    #status { margin-top: 14px; min-height: 22px; font-size: 13px; }
-    footer { margin-top: 24px; color: var(--muted); font-size: 13px; font-weight: 600; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; min-height:100dvh; background:var(--bg); color:var(--ink);
+      display:flex; flex-direction:column; -webkit-tap-highlight-color:transparent; }
+    header { width:100%; background:var(--surface); border-bottom:1px solid var(--line);
+      padding: max(14px,env(safe-area-inset-top)) 20px 14px; }
+    .header-inner { display:flex; align-items:center; justify-content:space-between; gap:12px;
+      max-width:1024px; margin:auto; }
+    .brand { display:flex; align-items:center; gap:10px; min-width:0; }
+    .brand img { width:39px; height:39px; border-radius:50%; object-fit:cover; flex-shrink:0; }
+    .brand strong { font-family:Manrope,system-ui,sans-serif; font-size:18px; letter-spacing:-.65px; font-weight:800; }
+    .brand strong span { color:var(--accent); }
+    .connection { display:flex; align-items:center; gap:6px; padding:7px 10px; border-radius:99px;
+      background:var(--status-bg); color:var(--status); font-size:12px; font-weight:700; white-space:nowrap; }
+    .connection i { width:7px; height:7px; background:#f59e0b; border-radius:50%; }
+    main { flex:1; width:min(100%, 500px); margin:auto; display:flex; flex-direction:column;
+      justify-content:center; padding:32px 24px; text-align:center; }
+    .map { position:relative; isolation:isolate; overflow:hidden; height:clamp(190px,29vh,250px);
+      border-radius:28px; background:var(--map-bg); margin-bottom:31px; border:1px solid var(--line); }
+    .map-grid { position:absolute; inset:-70px; transform:rotate(-28deg);
+      background-color:var(--map-bg);
+      background-image:linear-gradient(90deg,transparent 0 42px,var(--road) 42px 50px,transparent 50px 94px,var(--road) 94px 107px),
+        linear-gradient(0deg,var(--block) 0 33px,var(--road) 33px 42px,var(--block) 42px 87px,var(--road) 87px 99px);
+      background-size:107px 99px; opacity:.95; }
+    .park { position:absolute; inset:auto 7% -12% auto; width:38%; height:54%; background:var(--park);
+      border:6px solid var(--road); border-radius:25px; transform:rotate(-28deg); }
+    .park.second { inset:-14% auto auto -8%; width:39%; height:61%; }
+    .route { position:absolute; left:16%; top:62%; width:67%; height:0; transform:rotate(-21deg);
+      border-top:3px dashed var(--accent); opacity:.75; }
+    .route:before,.route:after { content:""; position:absolute; top:-8px; width:12px; height:12px;
+      border:3px solid var(--pin); border-radius:50%; background:var(--surface); }
+    .route:before { left:-4px; } .route:after { right:-4px; }
+    .marker-shadow { position:absolute; left:50%; top:68%; width:68px; height:14px; transform:translateX(-50%);
+      background:#1d4ed82b; filter:blur(6px); border-radius:50%; }
+    .marker { position:absolute; left:50%; top:45%; width:92px; height:92px;
+      transform:translate(-50%,-50%) rotate(-45deg); border-radius:50% 50% 50% 13px;
+      background:var(--blue); border:5px solid #fff; box-shadow:0 12px 28px #1e40af35; }
+    .wifi { position:absolute; left:50%; top:50%; width:62px; height:62px; transform:translate(-50%,-50%) rotate(45deg); color:#fff; }
+    .arc { position:absolute; left:50%; transform:translateX(-50%); border:3px solid transparent;
+      border-top-color:currentColor; border-radius:50%; }
+    .arc.one { width:44px; height:44px; top:12px; } .arc.two { width:31px; height:31px; top:19px; }
+    .arc.three { width:17px; height:17px; top:26px; }
+    .dot { position:absolute; left:50%; top:39px; width:5px; height:5px; transform:translateX(-50%);
+      border-radius:50%; background:currentColor; }
+    .slash { position:absolute; left:50%; top:50%; width:45px; height:3px; transform:translate(-50%,-50%) rotate(45deg);
+      border-radius:3px; background:#fff; box-shadow:0 0 0 3px var(--blue); }
+    h1 { margin:0; font-family:Manrope,system-ui,sans-serif; font-size:clamp(29px,8vw,39px);
+      line-height:1.14; font-weight:800; letter-spacing:-1.5px; }
+    .description { margin:14px auto 0; max-width:340px; color:var(--muted); font-size:15px; line-height:1.65; }
+    button { margin-top:29px; display:flex; align-items:center; justify-content:center; gap:10px; width:100%;
+      min-height:54px; border:0; border-radius:15px; background:var(--blue); color:white; font:inherit;
+      font-weight:700; cursor:pointer; box-shadow:0 7px 18px #2563eb26; }
+    button:hover { background:var(--blue-hover); } button:active { transform:scale(.985); }
+    button:focus-visible { outline:3px solid #60a5fa; outline-offset:3px; }
+    .retry-icon { font-size:24px; line-height:1; font-weight:400; }
+    #status { margin:15px 0 0; min-height:20px; font-size:12px; line-height:1.5; color:var(--muted); }
+    footer { text-align:center; padding:20px 16px max(22px,env(safe-area-inset-bottom)); font-size:12px;
+      color:var(--muted); font-weight:600; letter-spacing:.1px; }
+    @media(min-width:700px) { main { padding:42px 30px; } .map { height:250px; } }
+    @media(max-height:650px) { main { padding-block:20px; } .map { height:170px; margin-bottom:20px; } button { margin-top:18px; } }
+    @media(prefers-reduced-motion:reduce) { button:active { transform:none; } }
   </style>
 </head>
 <body>
+  <header>
+    <div class="header-inner">
+      <div class="brand"><img src="/logo" alt="" width="39" height="39" onerror="this.hidden=true"><strong>Campus<span>Ride</span></strong></div>
+      <div class="connection"><i aria-hidden="true"></i>Offline</div>
+    </div>
+  </header>
   <main>
-    <div class="brand"><img src="/logo" alt="" width="44" height="44" onerror="this.hidden=true"> <div>Campus<span>Ride</span></div></div>
-    <section class="panel" aria-labelledby="offline-title">
-      <div class="signal" aria-hidden="true">
-        <i class="arc one"></i><i class="arc two"></i><i class="arc three"></i><i class="dot"></i><i class="slash"></i>
-      </div>
-      <h1 id="offline-title">No internet connection</h1>
-      <p>You're currently offline. Check your Wi-Fi or mobile data, then try again.</p>
-      <button id="retry" type="button">Try again</button>
-      <p id="status" role="status" aria-live="polite">Waiting for connection…</p>
-    </section>
-    <footer>Ride Together, Go Further.</footer>
+    <div class="map" aria-hidden="true">
+      <div class="map-grid"></div><div class="park"></div><div class="park second"></div>
+      <div class="route"></div><div class="marker-shadow"></div>
+      <div class="marker"><div class="wifi"><i class="arc one"></i><i class="arc two"></i><i class="arc three"></i><i class="dot"></i><i class="slash"></i></div></div>
+    </div>
+    <h1>No internet<br>connection.</h1>
+    <p class="description">Your journey is on pause. Reconnect to Wi-Fi or mobile data to get back on the road.</p>
+    <button id="retry" type="button"><span class="retry-icon" aria-hidden="true">↻</span> Try again</button>
+    <p id="status" role="status" aria-live="polite">We'll reconnect automatically when you're back online.</p>
   </main>
+  <footer>Ride Together, Go Further.</footer>
   <script>
     const statusEl = document.getElementById("status");
     function retry() {
@@ -88,7 +125,7 @@
     }
     document.getElementById("retry").addEventListener("click", retry);
     window.addEventListener("online", retry);
-    window.addEventListener("offline", () => { statusEl.textContent = "Waiting for connection…"; });
+    window.addEventListener("offline", () => { statusEl.textContent = "We’ll reconnect automatically when you’re back online."; });
   </script>
 </body>
 </html>
