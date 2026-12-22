@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#2563eb">
+  <title>You're offline — CampusRide</title>
+  <link rel="icon" href="/favicon.ico">
+  <script>
+    (function () {
+      let preference = "system";
+      try { preference = localStorage.getItem("campusride_theme") || "system"; } catch (_) {}
+      const dark = preference === "dark" || (preference === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      if (dark) document.querySelector('meta[name="theme-color"]').content = "#0b1120";
+    })();
+  </script>
+  <style>
+    :root {
+      --blue: #2563eb; --blue-hover: #1d4ed8; --blue-light: #eff6ff;
+      --blue-border: #bfdbfe; --ink: #0f172a; --muted: #64748b;
+      --line: #e2e8f0; --surface: #ffffff; --bg: #f8fafc;
+      color-scheme: light;
+      font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    [data-theme="dark"] {
+      --blue-light: #172c50; --blue-border: #284b86; --ink: #f8fafc;
+      --muted: #94a3b8; --line: #1e293b; --surface: #131d36; --bg: #0b1120;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid;
+      place-items: center; padding: 24px; background: var(--bg); color: var(--ink); }
+    main { width: min(100%, 420px); text-align: center; }
+    .brand { display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin-bottom: 26px; font-size: 23px; font-weight: 800; letter-spacing: -0.8px; }
+    .brand img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+    .brand span { color: var(--blue); }
+    .panel { padding: 36px 26px 28px; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 24px; box-shadow: 0 12px 40px #0f172a09; }
+    .signal { position: relative; width: 84px; height: 84px; margin: 0 auto 24px;
+      display: grid; place-items: center; border-radius: 24px; border: 1px solid var(--blue-border);
+      background: var(--blue-light); color: var(--blue); }
+    [data-theme="dark"] .signal { color: #93c5fd; }
+    .arc { position: absolute; border: 3px solid transparent; border-top-color: currentColor; border-radius: 50%; }
+    .arc.one { width: 52px; height: 52px; top: 19px; }
+    .arc.two { width: 36px; height: 36px; top: 27px; }
+    .arc.three { width: 19px; height: 19px; top: 35px; }
+    .dot { width: 6px; height: 6px; background: currentColor; border-radius: 50%; position: absolute; top: 49px; }
+    .slash { position: absolute; width: 55px; height: 3px; background: currentColor;
+      border-radius: 2px; transform: rotate(45deg); box-shadow: 0 0 0 3px var(--blue-light); }
+    h1 { font-family: Manrope, system-ui, sans-serif; margin: 0 0 10px; font-size: clamp(24px, 6vw, 30px);
+      line-height: 1.2; letter-spacing: -0.8px; }
+    p { color: var(--muted); font-size: 15px; line-height: 1.6; margin: 0; }
+    button { width: 100%; border: 0; border-radius: 12px; background: var(--blue); color: #fff;
+      font: inherit; font-weight: 700; margin-top: 25px; min-height: 48px; padding: 12px 20px; cursor: pointer; }
+    button:hover { background: var(--blue-hover); }
+    button:focus-visible { outline: 3px solid #60a5fa; outline-offset: 3px; }
+    #status { margin-top: 14px; min-height: 22px; font-size: 13px; }
+    footer { margin-top: 24px; color: var(--muted); font-size: 13px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand"><img src="/logo" alt="" width="44" height="44" onerror="this.hidden=true"> <div>Campus<span>Ride</span></div></div>
+    <section class="panel" aria-labelledby="offline-title">
+      <div class="signal" aria-hidden="true">
+        <i class="arc one"></i><i class="arc two"></i><i class="arc three"></i><i class="dot"></i><i class="slash"></i>
+      </div>
+      <h1 id="offline-title">No internet connection</h1>
+      <p>You're currently offline. Check your Wi-Fi or mobile data, then try again.</p>
+      <button id="retry" type="button">Try again</button>
+      <p id="status" role="status" aria-live="polite">Waiting for connection…</p>
+    </section>
+    <footer>Ride Together, Go Further.</footer>
+  </main>
+  <script>
+    const statusEl = document.getElementById("status");
+    function retry() {
+      if (!navigator.onLine) {
+        statusEl.textContent = "Still offline. Please check your connection.";
+        return;
+      }
+      statusEl.textContent = "Reconnecting…";
+      if (location.pathname === "/offline.html") location.replace("/find");
+      else location.reload();
+    }
+    document.getElementById("retry").addEventListener("click", retry);
+    window.addEventListener("online", retry);
+    window.addEventListener("offline", () => { statusEl.textContent = "Waiting for connection…"; });
+  </script>
+</body>
+</html>
