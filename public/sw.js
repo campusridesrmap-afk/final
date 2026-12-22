@@ -7,8 +7,6 @@
 
 const CACHE_NAME = "campusride-v1";
 const GALLERY_CACHE = "campusride-gallery-v1";
-const OFFLINE_CACHE = "campusride-offline-v5";
-const OFFLINE_PAGE = "/offline.html";
 const LOGO_ASSETS = [
   "/logo",
   "/gallery/campusride-official-logo.webp",
@@ -21,12 +19,10 @@ const LOGO_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    Promise.all([
-      caches.open(GALLERY_CACHE)
-        .then((cache) => cache.addAll(LOGO_ASSETS).catch(() => cache.add("/logo").catch(() => {}))),
-      caches.open(OFFLINE_CACHE)
-        .then((cache) => cache.add(new Request(OFFLINE_PAGE, { cache: "reload" }))),
-    ]).then(() => self.skipWaiting())
+    caches
+      .open(GALLERY_CACHE)
+      .then((cache) => cache.addAll(LOGO_ASSETS).catch(() => {}))
+      .finally(() => self.skipWaiting())
   );
 });
 
@@ -37,7 +33,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== CACHE_NAME && key !== GALLERY_CACHE && key !== OFFLINE_CACHE)
+            .filter((key) => key !== CACHE_NAME && key !== GALLERY_CACHE)
             .map((key) => caches.delete(key))
         )
       )
@@ -51,18 +47,6 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  // Only failed document navigations receive the branded offline page.
-  // Do not return HTML for failed API, image, or script requests.
-  if (request.mode === "navigate" && url.origin === self.location.origin) {
-    event.respondWith(
-      fetch(request).catch(async () => {
-        const cache = await caches.open(OFFLINE_CACHE);
-        return (await cache.match(OFFLINE_PAGE)) || Response.error();
-      })
-    );
-    return;
-  }
-
   const isCachedMediaOrLogo =
     url.origin === self.location.origin &&
     (url.pathname.startsWith("/gallery/") ||
@@ -86,7 +70,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Preserve existing network/cache behavior for all other requests.
+  // Let browser handle navigation and API requests normally with offline fallback
   event.respondWith(
     fetch(request).catch(() => {
       return caches.match(request);
