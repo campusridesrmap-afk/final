@@ -7,7 +7,7 @@
 
 const CACHE_NAME = "campusride-v1";
 const GALLERY_CACHE = "campusride-gallery-v1";
-const OFFLINE_CACHE = "campusride-offline-v4";
+const OFFLINE_CACHE = "campusride-offline-v5";
 const OFFLINE_PAGE = "/offline.html";
 const LOGO_ASSETS = [
   "/logo",
