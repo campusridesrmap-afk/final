@@ -1,18 +1,19 @@
-# React + Vite
+# CampusRide — SRM University-AP Student Carpooling
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Ride Together, Go Further.**
 
-Currently, two official plugins are available:
+CampusRide is a student carpooling and ride-sharing web application built for the SRM University-AP community to share daily commutes across campus, Mangalagiri, Vijayawada, Tadepalli, and Guntur.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Live Links
 
-## React Compiler
+- **Website:** https://campusridesrmap.vercel.app
+- **Find a Ride:** https://campusridesrmap.vercel.app/find
+- **Media & Gallery:** https://campusridesrmap.vercel.app/gallery
+- **Reviews & Ratings:** https://campusridesrmap.vercel.app/rate
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Features
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
-
-
+- Find and offer rides across multi-stop campus routes
+- Direct WhatsApp contact sharing and fair cost splitting
+- Public Media & Gallery featuring official CampusRide branding and promotional posters
+- Progressive Web App (PWA) support with offline-friendly media caching
