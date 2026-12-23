@@ -1,12 +1,14 @@
 /**
  * CampusRide Service Worker
  *
- * Meets Progressive Web App (PWA) installability criteria and preserves
- * Media & Gallery + official logo/icon assets in cache for instant repeat loads.
+ * Meets Progressive Web App (PWA) installability criteria, serves a themed
+ * offline page when navigation fails, and preserves Media & Gallery + official
+ * logo/icon/banner assets in cache for instant repeat loads.
  */
 
 const CACHE_NAME = "campusride-v1";
 const GALLERY_CACHE = "campusride-gallery-v1";
+const OFFLINE_URL = "/offline.html";
 const LOGO_ASSETS = [
   "/logo",
   "/gallery/campusride-official-logo.webp",
@@ -19,10 +21,14 @@ const LOGO_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(GALLERY_CACHE)
-      .then((cache) => cache.addAll(LOGO_ASSETS).catch(() => {}))
-      .finally(() => self.skipWaiting())
+    Promise.all([
+      caches
+        .open(CACHE_NAME)
+        .then((cache) => cache.add(OFFLINE_URL).catch(() => {})),
+      caches
+        .open(GALLERY_CACHE)
+        .then((cache) => cache.addAll(LOGO_ASSETS).catch(() => {})),
+    ]).finally(() => self.skipWaiting())
   );
 });
 
@@ -70,7 +76,19 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Let browser handle navigation and API requests normally with offline fallback
+  // For page navigations, try network first and fall back to custom offline page
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request).catch(async () => {
+        const offlineResponse = await caches.match(OFFLINE_URL);
+        if (offlineResponse) return offlineResponse;
+        return caches.match(request);
+      })
+    );
+    return;
+  }
+
+  // Let browser handle remaining requests normally with cache fallback
   event.respondWith(
     fetch(request).catch(() => {
       return caches.match(request);

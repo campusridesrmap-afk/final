@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>No internet connection — CampusRide</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#2563eb" />
+  <script>
+    (function () {
+      var pref = "system";
+      try {
+        var saved = localStorage.getItem("campusride_theme");
+        if (saved === "light" || saved === "dark" || saved === "system") {
+          pref = saved;
+        }
+      } catch (e) {}
+
+      function resolveIsDark(p) {
+        if (p === "dark") return true;
+        if (p === "light") return false;
+        try {
+          return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function applyOfflineTheme(p) {
+        var isDark = resolveIsDark(p);
+        var root = document.documentElement;
+        root.classList.toggle("dark", isDark);
+        root.classList.toggle("light", !isDark);
+        root.setAttribute("data-theme", isDark ? "dark" : "light");
+        root.style.colorScheme = isDark ? "dark" : "light";
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          meta.setAttribute("content", isDark ? "#0b1120" : "#2563eb");
+        }
+      }
+
+      applyOfflineTheme(pref);
+
+      if (pref === "system" && window.matchMedia) {
+        try {
+          var mq = window.matchMedia("(prefers-color-scheme: dark)");
+          mq.addEventListener("change", function () {
+            applyOfflineTheme("system");
+          });
+        } catch (e) {}
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: rgba(37, 99, 235, 0.09);
+      --blue-border: #bfdbfe;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --surface: #ffffff;
+      --bg: #f8fafc;
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+      --radius-xl: 24px;
+      --radius-md: 12px;
+    }
+
+    html.dark,
+    [data-theme="dark"] {
+      --blue: #3b82f6;
+      --blue-hover: #60a5fa;
+      --blue-soft: rgba(59, 130, 246, 0.15);
+      --blue-border: rgba(59, 130, 246, 0.35);
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --line: #1e293b;
+      --surface: #131d36;
+      --bg: #0b1120;
+      --shadow-lg: 0 10px 22px -3px rgba(0, 0, 0, 0.55), 0 4px 8px -4px rgba(0, 0, 0, 0.4);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .offline-shell {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .offline-card {
+      width: 100%;
+      max-width: 420px;
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      padding: 36px 28px;
+      text-align: center;
+    }
+
+    .offline-icon-wrap {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      color: var(--blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .offline-heading {
+      margin: 0 0 10px;
+      font-size: 1.375rem;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .offline-message {
+      margin: 0 0 24px;
+      font-size: 0.9375rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .offline-retry-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 44px;
+      padding: 11px 20px;
+      border: 0;
+      border-radius: var(--radius-md);
+      background-color: var(--blue);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms ease, transform 100ms ease, opacity 150ms ease;
+    }
+
+    .offline-retry-btn:hover:not(:disabled) {
+      background-color: var(--blue-hover);
+    }
+
+    .offline-retry-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .offline-retry-btn:disabled {
+      opacity: 0.72;
+      cursor: wait;
+    }
+
+    .offline-retry-btn:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 3px;
+    }
+
+    .offline-status {
+      margin: 14px 0 0;
+      min-height: 18px;
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 480px) {
+      .offline-card {
+        padding: 30px 22px;
+        border-radius: 20px;
+      }
+
+      .offline-heading {
+        font-size: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="offline-shell">
+    <section class="offline-card" aria-labelledby="offline-title">
+      <div class="offline-icon-wrap" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h.01" />
+          <path d="M8.5 16.429a5 5 0 0 1 7 0" />
+          <path d="M5 12.859a10 10 0 0 1 5.17-2.69" />
+          <path d="M19 12.859a10 10 0 0 0-2.007-1.523" />
+          <path d="M2 8.82a15 15 0 0 1 4.177-2.643" />
+          <path d="M22 8.82a15 15 0 0 0-11.288-3.764" />
+          <path d="m2 2 20 20" />
+        </svg>
+      </div>
+
+      <h1 id="offline-title" class="offline-heading">No internet connection</h1>
+      <p class="offline-message">
+        You're currently offline. Check your Wi-Fi or mobile data and try again.
+      </p>
+
+      <button type="button" id="retry-btn" class="offline-retry-btn">
+        Try again
+      </button>
+
+      <p id="status-text" class="offline-status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var retryBtn = document.getElementById("retry-btn");
+      var statusText = document.getElementById("status-text");
+      var checking = false;
+
+      async function attemptReconnect(manual) {
+        if (checking) return;
+        checking = true;
+        retryBtn.disabled = true;
+        retryBtn.textContent = "Checking connection...";
+        if (manual) {
+          statusText.textContent = "";
+        }
+
+        try {
+          var res = await fetch(window.location.href, {
+            method: "HEAD",
+            cache: "no-store"
+          });
+          if (res && (res.ok || res.type === "opaqueredirect")) {
+            statusText.textContent = "Back online. Reloading...";
+            window.location.reload();
+            return;
+          }
+        } catch (e) {}
+
+        checking = false;
+        retryBtn.disabled = false;
+        retryBtn.textContent = "Try again";
+        if (manual) {
+          statusText.textContent = "Still offline. Will reload automatically when reconnected.";
+        }
+      }
+
+      retryBtn.addEventListener("click", function () {
+        attemptReconnect(true);
+      });
+
+      window.addEventListener("online", function () {
+        attemptReconnect(false);
+      });
+    })();
+  </script>
+</body>
+</html>
