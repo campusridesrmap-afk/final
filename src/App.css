@@ -7380,7 +7380,6 @@ html.dark .gallery-lightbox-img {
 
   .mobile-screen-transition {
     animation: mobileScreenFade 210ms cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: transform, opacity;
   }
 
   .mobile-screen-transition.dir-forward {
@@ -7398,7 +7397,6 @@ html.dark .gallery-lightbox-img {
   /* Staggered Ride Card Entrances + Smooth Theme Transitions */
   .rides-grid .ride-card {
     animation: rideCardEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-    will-change: transform, opacity;
   }
 
   .rides-grid .ride-card:nth-child(1) { animation-delay: 0ms; }
@@ -7642,6 +7640,13 @@ html.dark .gallery-lightbox-img {
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+
+  .mobile-sheet-field .date-input {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
   .mobile-filter-pills {

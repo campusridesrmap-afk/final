@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import LocationAutocomplete from "../components/LocationAutocomplete";
 import RideCard from "../components/RideCard";
 import HeroBannerCarousel from "../components/HeroBannerCarousel";
@@ -57,6 +58,9 @@ export default function FindRide({
 
   function handleSheetTouchStart(e) {
     if (e.touches.length !== 1) return;
+    if (e.target && e.target.closest && e.target.closest("input, select, textarea, button")) {
+      return;
+    }
     sheetStartYRef.current = e.touches[0].clientY;
   }
 
@@ -757,97 +761,100 @@ export default function FindRide({
         )}
       </section>
 
-      {/* Mobile Filter Bottom Sheet */}
-      {showFilterSheet && (
-        <div
-          className="mobile-sheet-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Filter rides"
-          onClick={closeFilterSheet}
-        >
+      {/* Mobile Filter Bottom Sheet (Portaled to body to avoid transform/scroll containment) */}
+      {showFilterSheet &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            className={`mobile-sheet-card ${sheetDragY > 0 ? "is-dragging" : ""}`}
-            style={
-              sheetDragY > 0
-                ? { transform: `translateY(${Math.round(sheetDragY)}px)` }
-                : undefined
-            }
-            onClick={(e) => e.stopPropagation()}
-            onTouchStart={handleSheetTouchStart}
-            onTouchMove={handleSheetTouchMove}
-            onTouchEnd={handleSheetTouchEnd}
-            onTouchCancel={handleSheetTouchEnd}
+            className="mobile-sheet-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filter rides"
+            onClick={closeFilterSheet}
           >
-            <div className="mobile-sheet-handle" aria-hidden="true" />
-            <div className="mobile-sheet-header">
-              <h3>Filter Rides</h3>
-              <button
-                type="button"
-                className="mobile-sheet-close"
-                onClick={closeFilterSheet}
-                aria-label="Close filters"
-              >
-                <X size={18} />
-              </button>
-            </div>
+            <div
+              className={`mobile-sheet-card ${sheetDragY > 0 ? "is-dragging" : ""}`}
+              style={
+                sheetDragY > 0
+                  ? { transform: `translateY(${Math.round(sheetDragY)}px)` }
+                  : undefined
+              }
+              onClick={(e) => e.stopPropagation()}
+              onTouchStart={handleSheetTouchStart}
+              onTouchMove={handleSheetTouchMove}
+              onTouchEnd={handleSheetTouchEnd}
+              onTouchCancel={handleSheetTouchEnd}
+            >
+              <div className="mobile-sheet-handle" aria-hidden="true" />
+              <div className="mobile-sheet-header">
+                <h3>Filter Rides</h3>
+                <button
+                  type="button"
+                  className="mobile-sheet-close"
+                  onClick={closeFilterSheet}
+                  aria-label="Close filters"
+                >
+                  <X size={18} />
+                </button>
+              </div>
 
-            <div className="mobile-sheet-body">
-              <div className="mobile-sheet-field">
-                <label className="field-label">Vehicle Type</label>
-                <div className="mobile-filter-pills">
-                  {[
-                    { value: "All", label: "All" },
-                    { value: "Car", label: "🚗 Car" },
-                    { value: "Auto", label: "🛺 Auto" },
-                    { value: "Bike", label: "🏍️ Bike" },
-                  ].map((opt) => (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      className={`mobile-filter-pill ${vehicleFilter === opt.value ? "is-active" : ""}`}
-                      onClick={() => setVehicleFilter(opt.value)}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
+              <div className="mobile-sheet-body">
+                <div className="mobile-sheet-field">
+                  <label className="field-label">Vehicle Type</label>
+                  <div className="mobile-filter-pills">
+                    {[
+                      { value: "All", label: "All" },
+                      { value: "Car", label: "🚗 Car" },
+                      { value: "Auto", label: "🛺 Auto" },
+                      { value: "Bike", label: "🏍️ Bike" },
+                    ].map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        className={`mobile-filter-pill ${vehicleFilter === opt.value ? "is-active" : ""}`}
+                        onClick={() => setVehicleFilter(opt.value)}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mobile-sheet-field">
+                  <label className="field-label" htmlFor="mobile-filter-date">Travel Date</label>
+                  <input
+                    id="mobile-filter-date"
+                    type="date"
+                    className="date-input"
+                    value={dateFilter}
+                    onChange={(e) => setDateFilter(e.target.value)}
+                  />
                 </div>
               </div>
 
-              <div className="mobile-sheet-field">
-                <label className="field-label" htmlFor="mobile-filter-date">Travel Date</label>
-                <input
-                  id="mobile-filter-date"
-                  type="date"
-                  className="date-input"
-                  value={dateFilter}
-                  onChange={(e) => setDateFilter(e.target.value)}
-                />
+              <div className="mobile-sheet-actions">
+                <button
+                  type="button"
+                  className="button button-outline"
+                  onClick={() => {
+                    setVehicleFilter("All");
+                    setDateFilter("");
+                  }}
+                >
+                  Clear
+                </button>
+                <button
+                  type="button"
+                  className="button button-primary"
+                  onClick={closeFilterSheet}
+                >
+                  Apply Filters
+                </button>
               </div>
             </div>
-
-            <div className="mobile-sheet-actions">
-              <button
-                type="button"
-                className="button button-outline"
-                onClick={() => {
-                  setVehicleFilter("All");
-                  setDateFilter("");
-                }}
-              >
-                Clear
-              </button>
-              <button
-                type="button"
-                className="button button-primary"
-                onClick={closeFilterSheet}
-              >
-                Apply Filters
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
     </PullToRefresh>
   );
