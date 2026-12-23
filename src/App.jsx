@@ -17,6 +17,7 @@ import { GALLERY_ITEMS } from "./data/galleryData";
 import RideActionConfirmModal from "./components/RideActionConfirmModal";
 import AppReviewModal from "./components/AppReviewModal";
 import InstallAppBanner from "./components/InstallAppBanner";
+import MobileToastContainer, { emitMobileToast } from "./components/MobileToast";
 import {
   getInitialAuthAndProfile,
   getCachedUserProfile,
@@ -1021,10 +1022,16 @@ export default function App() {
         refreshTasks.push(loadProfile(activeUserIdRef.current));
       }
       await Promise.all(refreshTasks);
-      setNotice("Latest rides and trips refreshed!");
+      const refreshMsg =
+        page === "trips"
+          ? "Trips refreshed successfully."
+          : page === "find" || page === "dashboard"
+          ? "Rides refreshed successfully."
+          : "Rides and trips refreshed successfully.";
+      setNotice(refreshMsg);
       setTimeout(() => {
         setNotice("");
-      }, 2500);
+      }, 3200);
     } catch (err) {
       console.error("Refresh error:", err);
       setErrorMessage("Failed to refresh. Please check your connection.");
@@ -1033,7 +1040,7 @@ export default function App() {
         setDataLoading(false);
       }, 500);
     }
-  }, [loadRides, loadMyTrips, loadProfile, triggerCloseExpiredRpc]);
+  }, [loadRides, loadMyTrips, loadProfile, triggerCloseExpiredRpc, page]);
 
   // Load rides once authLoading settles, and re-fetch whenever the authenticated user ID changes
   useEffect(() => {
@@ -2118,7 +2125,48 @@ export default function App() {
     }
   }
 
+  const scrollPositionsRef = useRef({});
+  const [navDirection, setNavDirection] = useState("none");
+  const [showLaunchSplash, setShowLaunchSplash] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const isMobile = window.innerWidth <= 768;
+    const reduced =
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return isMobile && !reduced;
+  });
+
+  useEffect(() => {
+    if (!showLaunchSplash) return;
+    const timer = window.setTimeout(() => setShowLaunchSplash(false), 520);
+    return () => window.clearTimeout(timer);
+  }, [showLaunchSplash]);
+
+  function getTabRank(tabName) {
+    const normalized = tabName === "dashboard" ? "find" : tabName;
+    const order = ["find", "offer", "trips", "reviews", "profile", "auth"];
+    const idx = order.indexOf(normalized);
+    return idx === -1 ? 99 : idx;
+  }
+
   function handleNavigate(nextPage, options = {}) {
+    if (typeof document !== "undefined") {
+      const mainEl = document.querySelector(".main-content");
+      if (mainEl) {
+        const currentKey = page === "dashboard" ? "find" : page;
+        scrollPositionsRef.current[currentKey] = mainEl.scrollTop;
+      }
+    }
+    const targetForDir = nextPage === "dashboard" ? "find" : nextPage;
+    if (targetForDir === "ride-details" || targetForDir === "gallery" || targetForDir === "legal") {
+      setNavDirection("push");
+    } else {
+      const fromRank = getTabRank(page);
+      const toRank = getTabRank(targetForDir);
+      if (toRank > fromRank) setNavDirection("forward");
+      else if (toRank < fromRank) setNavDirection("backward");
+      else setNavDirection("none");
+    }
     setNotice("");
     setErrorMessage("");
 
@@ -2313,8 +2361,45 @@ export default function App() {
 
   const hasUsableCachedTrips = myRides.length > 0 || incomingBookings.length > 0 || myBookings.length > 0;
 
+  useEffect(() => {
+    if (!notice) return;
+    const lower = String(notice).toLowerCase();
+    const type =
+      lower.includes("please log in") || lower.includes("sign in")
+        ? "info"
+        : lower.includes("warn") || lower.includes("expired")
+        ? "warning"
+        : "success";
+    emitMobileToast(notice, type);
+  }, [notice]);
+
+  useEffect(() => {
+    if (!errorMessage) return;
+    emitMobileToast(errorMessage, "error");
+  }, [errorMessage]);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const mainEl = document.querySelector(".main-content");
+    if (!mainEl) return;
+    const key = page === "dashboard" ? "find" : page;
+    const preserveTabs = ["find", "offer", "trips", "reviews", "profile"];
+    const targetTop = preserveTabs.includes(key) ? scrollPositionsRef.current[key] || 0 : 0;
+    requestAnimationFrame(() => {
+      mainEl.scrollTop = targetTop;
+    });
+  }, [page, selectedRideId]);
+
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-page={page}>
+      {showLaunchSplash && (
+        <div className="mobile-launch-splash" aria-hidden="true">
+          <div className="mobile-launch-brand">
+            <img src={CAMPUS_RIDE_LOGO} alt="" width="64" height="64" />
+            <span>CampusRide</span>
+          </div>
+        </div>
+      )}
       {/* Responsive Navbar: Always mounted to guarantee logo stability on refresh */}
       <Navbar
         page={page}
@@ -2360,6 +2445,10 @@ export default function App() {
         )}
 
         {/* Page Switcher */}
+        <div
+          key={`${page}-${selectedRideId || ""}`}
+          className={`mobile-screen-transition dir-${navDirection}`}
+        >
         {(page === "find" || page === "dashboard") && (
           <FindRide
             rides={rides}
@@ -2469,6 +2558,7 @@ export default function App() {
         {page === "legal" && (
           <LegalPage onNavigate={handleNavigate} />
         )}
+        </div>
 
         </>
         )}
@@ -2575,6 +2665,9 @@ export default function App() {
           }}
         />
       )}
+
+      {/* Mobile Floating Toast Notifications */}
+      <MobileToastContainer />
 
       {/* Ride Lifecycle Confirmation Dialog */}
       <RideActionConfirmModal

@@ -1,7 +1,25 @@
 import { useState } from "react";
 import BookingRow from "../components/BookingRow";
 import RideCard from "../components/RideCard";
+import PullToRefresh from "../components/PullToRefresh";
 import { Car, Inbox, Send, RefreshCw, PlusCircle, AlertCircle } from "lucide-react";
+
+function TripSkeletonCards() {
+  return (
+    <div className="ride-skeleton-list" aria-busy="true" aria-label="Loading trips">
+      {[0, 1].map((idx) => (
+        <div key={idx} className="ride-skeleton-card">
+          <div className="ride-skeleton-row">
+            <span className="skeleton-bar skeleton-title" />
+            <span className="skeleton-bar skeleton-badge" />
+          </div>
+          <span className="skeleton-bar skeleton-line" />
+          <span className="skeleton-bar skeleton-line short" />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function MyTrips({
   myRides = [],
@@ -28,7 +46,8 @@ export default function MyTrips({
   const hasAnyTrips = myRides.length > 0 || incomingBookings.length > 0 || myBookings.length > 0;
 
   return (
-    <div className="my-trips-page">
+    <PullToRefresh onRefresh={onRefresh} disabled={dataLoading}>
+      <div className="my-trips-page">
       <div className="trips-header-row">
         <div>
           <h1>My Trips</h1>
@@ -174,11 +193,7 @@ export default function MyTrips({
 
           <div className="trips-section-body">
             {dataLoading && myRides.length === 0 ? (
-              <div className="empty-state">
-                <div className="loading-spinner animate-spin" />
-                <h3>Checking your offered rides...</h3>
-                <p>Fetching scheduled trips from database.</p>
-              </div>
+              <TripSkeletonCards />
             ) : myRides.length === 0 ? (
               <div className="empty-state">
                 <div className="empty-icon">🚗</div>
@@ -223,11 +238,7 @@ export default function MyTrips({
 
           <div className="trips-section-body">
             {dataLoading && incomingBookings.length === 0 ? (
-              <div className="empty-state">
-                <div className="loading-spinner animate-spin" />
-                <h3>Checking incoming requests...</h3>
-                <p>Fetching passenger requests from database.</p>
-              </div>
+              <TripSkeletonCards />
             ) : incomingBookings.length === 0 ? (
               <div className="empty-state">
                 <div className="empty-icon">📬</div>
@@ -264,11 +275,7 @@ export default function MyTrips({
 
           <div className="trips-section-body">
             {dataLoading && myBookings.length === 0 ? (
-              <div className="empty-state">
-                <div className="loading-spinner animate-spin" />
-                <h3>Checking your bookings...</h3>
-                <p>Fetching your seat requests from database.</p>
-              </div>
+              <TripSkeletonCards />
             ) : myBookings.length === 0 ? (
               <div className="empty-state">
                 <div className="empty-icon">🎒</div>
@@ -296,6 +303,7 @@ export default function MyTrips({
         </section>
       </div>
     </div>
+    </PullToRefresh>
   );
 }
 

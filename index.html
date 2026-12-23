@@ -11,6 +11,29 @@
   <link rel="preload" as="image" href="/banners/banner-1-community-navigation.webp" type="image/webp" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#2563eb" />
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem("campusride_theme") || "system";
+        var isDark =
+          pref === "dark" ||
+          (pref !== "light" &&
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var root = document.documentElement;
+        root.classList.toggle("dark", isDark);
+        root.classList.toggle("light", !isDark);
+        root.setAttribute("data-theme", isDark ? "dark" : "light");
+        root.style.colorScheme = isDark ? "dark" : "light";
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", isDark ? "#0b1120" : "#2563eb");
+      } catch (e) {}
+    })();
+  </script>
   <title>CampusRide — SRM University-AP Student Carpooling</title>
   <meta name="description"
     content="Verified student carpooling and ridesharing platform for SRM University-AP. Multi-stop routes, direct WhatsApp contact sharing, and fair cost splitting." />

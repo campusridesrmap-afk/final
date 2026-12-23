@@ -16,6 +16,17 @@ export default function Navbar({
   pendingRequestsCount = 0,
 }) {
   const isFindOrDashboard = page === "find" || page === "dashboard";
+  const activeTabIndex = isFindOrDashboard
+    ? 0
+    : page === "offer"
+    ? 1
+    : page === "trips"
+    ? 2
+    : page === "reviews"
+    ? 3
+    : isProfileOpen || page === "profile" || page === "auth"
+    ? 4
+    : -1;
 
   return (
     <>
@@ -154,47 +165,71 @@ export default function Navbar({
       </header>
 
       {/* Mobile Sticky Bottom Navigation Bar */}
-      <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+      <nav
+        className="mobile-bottom-nav"
+        aria-label="Mobile navigation"
+        style={{ "--active-tab-index": activeTabIndex >= 0 ? activeTabIndex : 0 }}
+      >
+        {activeTabIndex >= 0 && (
+          <span className="bottom-nav-glider" aria-hidden="true">
+            <span className="bottom-nav-glider-pill" />
+          </span>
+        )}
         <button
+          type="button"
           className={`bottom-nav-item ${isFindOrDashboard ? "active" : ""}`}
           onClick={() => onNavigate("find")}
+          aria-current={isFindOrDashboard ? "page" : undefined}
         >
-          <Search size={20} />
+          <span className="bottom-nav-icon-pill">
+            <Search size={20} strokeWidth={isFindOrDashboard ? 2.3 : 2} />
+          </span>
           <span>Find</span>
         </button>
 
         <button
+          type="button"
           className={`bottom-nav-item ${page === "offer" ? "active" : ""}`}
           onClick={() => onNavigate("offer")}
+          aria-current={page === "offer" ? "page" : undefined}
         >
-          <PlusCircle size={20} />
+          <span className="bottom-nav-icon-pill">
+            <PlusCircle size={20} strokeWidth={page === "offer" ? 2.3 : 2} />
+          </span>
           <span>Offer</span>
         </button>
 
         <button
+          type="button"
           className={`bottom-nav-item ${page === "trips" ? "active" : ""}`}
           onClick={() => onNavigate("trips")}
+          aria-current={page === "trips" ? "page" : undefined}
         >
-          <div className="bottom-nav-icon-wrapper">
-            <Car size={20} />
-            {pendingRequestsCount > 0 && (
-              <span className="bottom-nav-badge">{pendingRequestsCount}</span>
-            )}
-          </div>
+          <span className="bottom-nav-icon-pill">
+            <div className="bottom-nav-icon-wrapper">
+              <Car size={20} strokeWidth={page === "trips" ? 2.3 : 2} />
+              {pendingRequestsCount > 0 && (
+                <span className="bottom-nav-badge">{pendingRequestsCount}</span>
+              )}
+            </div>
+          </span>
           <span>Trips</span>
         </button>
 
         <button
+          type="button"
           className={`bottom-nav-item ${page === "reviews" ? "active" : ""}`}
           onClick={() => onNavigate("reviews")}
+          aria-current={page === "reviews" ? "page" : undefined}
         >
-          <Star size={20} />
+          <span className="bottom-nav-icon-pill">
+            <Star size={20} strokeWidth={page === "reviews" ? 2.3 : 2} />
+          </span>
           <span>Rate</span>
         </button>
 
-
-
         <button
+          type="button"
           className={`bottom-nav-item ${isProfileOpen || page === "profile" || (page === "auth" && !user && !authLoading) ? "active" : ""}`}
           onClick={() => {
             if (user) {
@@ -203,8 +238,11 @@ export default function Navbar({
               onNavigate("auth");
             }
           }}
+          aria-current={isProfileOpen || page === "profile" || (page === "auth" && !user && !authLoading) ? "page" : undefined}
         >
-          <User size={20} />
+          <span className="bottom-nav-icon-pill">
+            <User size={20} strokeWidth={isProfileOpen || page === "profile" || (page === "auth" && !user && !authLoading) ? 2.3 : 2} />
+          </span>
           <span>{user ? "Profile" : authLoading ? "Verifying..." : "Login"}</span>
         </button>
       </nav>

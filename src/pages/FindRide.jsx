@@ -1,7 +1,9 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import LocationAutocomplete from "../components/LocationAutocomplete";
 import RideCard from "../components/RideCard";
 import HeroBannerCarousel from "../components/HeroBannerCarousel";
+import PullToRefresh from "../components/PullToRefresh";
+import { emitMobileToast } from "../components/MobileToast";
 import { findMatchingStops } from "../lib/routeMatching";
 import { supabase } from "../lib/supabase";
 import {
@@ -12,6 +14,8 @@ import {
   Check,
   Lock,
   Star,
+  SlidersHorizontal,
+  X,
 } from "lucide-react";
 
 export default function FindRide({
@@ -42,6 +46,40 @@ export default function FindRide({
 
   const [vehicleFilter, setVehicleFilter] = useState("All");
   const [dateFilter, setDateFilter] = useState("");
+  const [showFilterSheet, setShowFilterSheet] = useState(false);
+  const [sheetDragY, setSheetDragY] = useState(0);
+  const sheetStartYRef = useRef(null);
+
+  function closeFilterSheet() {
+    setSheetDragY(0);
+    setShowFilterSheet(false);
+  }
+
+  function handleSheetTouchStart(e) {
+    if (e.touches.length !== 1) return;
+    sheetStartYRef.current = e.touches[0].clientY;
+  }
+
+  function handleSheetTouchMove(e) {
+    if (sheetStartYRef.current === null) return;
+    const delta = e.touches[0].clientY - sheetStartYRef.current;
+    if (delta > 0) {
+      setSheetDragY(Math.min(delta, 240));
+    }
+  }
+
+  function handleSheetTouchEnd() {
+    if (sheetStartYRef.current === null) return;
+    const shouldClose = sheetDragY >= 86;
+    sheetStartYRef.current = null;
+    if (shouldClose) {
+      closeFilterSheet();
+    } else {
+      setSheetDragY(0);
+    }
+  }
+
+  const activeExtraFilterCount = (vehicleFilter !== "All" ? 1 : 0) + (dateFilter ? 1 : 0);
 
   // Ride Alerts State with local cache for zero-flicker page reloads
   const [activeAlert, setActiveAlert] = useState(() => {
@@ -56,6 +94,19 @@ export default function FindRide({
   const [alertSubscribed, setAlertSubscribed] = useState(() => Boolean(activeAlert));
   const [alertLoading, setAlertLoading] = useState(false);
   const [alertNotice, setAlertNotice] = useState("");
+
+  useEffect(() => {
+    if (!alertNotice) return;
+    const lower = String(alertNotice).toLowerCase();
+    const type = lower.includes("could not") || lower.includes("error")
+      ? "error"
+      : lower.includes("migration")
+      ? "warning"
+      : lower.includes("turned off")
+      ? "info"
+      : "success";
+    emitMobileToast(alertNotice, type);
+  }, [alertNotice]);
 
   // Auto-dismiss alert notification toast
   useEffect(() => {
@@ -314,7 +365,8 @@ export default function FindRide({
   }, [matchedRides]);
 
   return (
-    <div className="find-ride-page">
+    <PullToRefresh onRefresh={onRefresh} disabled={dataLoading}>
+      <div className="find-ride-page">
       {/* Hero Banner */}
       <HeroBannerCarousel>
         <h1>
@@ -346,6 +398,15 @@ export default function FindRide({
           </div>
 
           <div className="header-actions">
+            <button
+              type="button"
+              className={`button button-outline mobile-only-filter-btn ${activeExtraFilterCount > 0 ? "has-active" : ""}`}
+              onClick={() => setShowFilterSheet(true)}
+              aria-label="Open ride filters"
+            >
+              <SlidersHorizontal size={15} />
+              <span>Filters{activeExtraFilterCount > 0 ? ` (${activeExtraFilterCount})` : ""}</span>
+            </button>
             <button
               type="button"
               className="button button-outline"
@@ -487,10 +548,21 @@ export default function FindRide({
         )}
 
         {dataLoading && rides.length === 0 ? (
-          <div className="empty-state">
-            <div className="loading-spinner animate-spin" />
-            <h3>Checking for rides...</h3>
-            <p>Fetching scheduled trips from database.</p>
+          <div className="ride-skeleton-list" aria-busy="true" aria-label="Loading rides">
+            {[0, 1, 2].map((idx) => (
+              <div key={idx} className="ride-skeleton-card">
+                <div className="ride-skeleton-row">
+                  <span className="skeleton-bar skeleton-title" />
+                  <span className="skeleton-bar skeleton-badge" />
+                </div>
+                <span className="skeleton-bar skeleton-line" />
+                <span className="skeleton-bar skeleton-line short" />
+                <div className="ride-skeleton-row">
+                  <span className="skeleton-bar skeleton-pill" />
+                  <span className="skeleton-bar skeleton-btn" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : ridesError && rides.length === 0 ? (
           <div className="empty-state">
@@ -684,6 +756,99 @@ export default function FindRide({
           </>
         )}
       </section>
+
+      {/* Mobile Filter Bottom Sheet */}
+      {showFilterSheet && (
+        <div
+          className="mobile-sheet-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Filter rides"
+          onClick={closeFilterSheet}
+        >
+          <div
+            className={`mobile-sheet-card ${sheetDragY > 0 ? "is-dragging" : ""}`}
+            style={
+              sheetDragY > 0
+                ? { transform: `translateY(${Math.round(sheetDragY)}px)` }
+                : undefined
+            }
+            onClick={(e) => e.stopPropagation()}
+            onTouchStart={handleSheetTouchStart}
+            onTouchMove={handleSheetTouchMove}
+            onTouchEnd={handleSheetTouchEnd}
+            onTouchCancel={handleSheetTouchEnd}
+          >
+            <div className="mobile-sheet-handle" aria-hidden="true" />
+            <div className="mobile-sheet-header">
+              <h3>Filter Rides</h3>
+              <button
+                type="button"
+                className="mobile-sheet-close"
+                onClick={closeFilterSheet}
+                aria-label="Close filters"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="mobile-sheet-body">
+              <div className="mobile-sheet-field">
+                <label className="field-label">Vehicle Type</label>
+                <div className="mobile-filter-pills">
+                  {[
+                    { value: "All", label: "All" },
+                    { value: "Car", label: "🚗 Car" },
+                    { value: "Auto", label: "🛺 Auto" },
+                    { value: "Bike", label: "🏍️ Bike" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      className={`mobile-filter-pill ${vehicleFilter === opt.value ? "is-active" : ""}`}
+                      onClick={() => setVehicleFilter(opt.value)}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mobile-sheet-field">
+                <label className="field-label" htmlFor="mobile-filter-date">Travel Date</label>
+                <input
+                  id="mobile-filter-date"
+                  type="date"
+                  className="date-input"
+                  value={dateFilter}
+                  onChange={(e) => setDateFilter(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="mobile-sheet-actions">
+              <button
+                type="button"
+                className="button button-outline"
+                onClick={() => {
+                  setVehicleFilter("All");
+                  setDateFilter("");
+                }}
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                className="button button-primary"
+                onClick={closeFilterSheet}
+              >
+                Apply Filters
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
+    </PullToRefresh>
   );
 }
