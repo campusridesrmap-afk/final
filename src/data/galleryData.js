@@ -17,6 +17,17 @@ export const GALLERY_ITEMS = [
     height: 1214,
   },
   {
+    id: "campusride-merry-christmas-2026",
+    type: "image",
+    title: "Merry Christmas from CampusRide",
+    caption: "CampusRide Christmas greeting wishing the SRM University-AP campus community joy, peace, and safe journeys.",
+    alt: "CampusRide Merry Christmas 2026 festive greeting poster with blue logo, golden Christmas lights, decorated tree, and a car on a winter road",
+    src: "/gallery/campusride-merry-christmas-2026.webp",
+    filename: "campusride-merry-christmas-2026.webp",
+    width: 941,
+    height: 1672,
+  },
+  {
     id: "campusride-register-poster",
     type: "image",
     title: "CampusRide Registration Poster",
