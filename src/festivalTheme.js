@@ -1,5 +1,7 @@
 // CampusRide — New Year 2027. Seasonal visuals only; no app logic is changed.
 const FESTIVAL = "new-year-2027";
+// Jan 1–3 inclusive, based on SRM-AP local time (IST).
+const FESTIVAL_END = Date.parse("2027-01-04T00:00:00+05:30");
 const STYLE_ID = "cr-new-year-2027-styles";
 const BANNER_CLASS = "cr-ny-banner";
 const EFFECT_ID = "cr-ny-effects";
@@ -376,10 +378,17 @@ html[data-campusride-festival="new-year-2027"] .bottom-nav-item.active .bottom-n
   .cr-ny-year,html[data-theme="dark"] .cr-ny-year,html.dark .cr-ny-year {background:none;-webkit-text-fill-color:currentColor;color:CanvasText;filter:none;}
 }
 
+/* During the celebration, the existing ride hero stays visible on desktop only.
+   Removing the festival stylesheet restores the original mobile hero untouched. */
+@media (max-width: 768px) {
+  html[data-campusride-festival="new-year-2027"] .find-ride-page > .hero.hero-carousel {
+    display: none !important;
+  }
+}
 `;
 
 function mountFestival() {
-  if (document.getElementById(STYLE_ID)) return;
+  if (Date.now() >= FESTIVAL_END || document.getElementById(STYLE_ID)) return;
   const root = document.getElementById("root");
   if (!root) return;
   const style = document.createElement("style");
@@ -603,7 +612,10 @@ function mountFestival() {
     }
   };
   const onPointerCancel = event => { if (tap?.id === event.pointerId) tap = null; };
-  const onVisibility = () => { if (document.hidden) stopEffects(); };
+  const onVisibility = () => {
+    if (Date.now() >= FESTIVAL_END) teardown();
+    else if (document.hidden) stopEffects();
+  };
   const onMotionChange = () => { if (reducedMotion.matches) stopEffects(); };
   const eventOptions = { capture: true, passive: true };
   root.addEventListener("pointerdown", onPointerDown, eventOptions);
@@ -616,22 +628,38 @@ function mountFestival() {
   const observer = new MutationObserver(ensureBanner);
   observer.observe(root, { childList: true, subtree: true });
 
-  if (import.meta.hot) {
-    import.meta.hot.dispose(() => {
-      observer.disconnect();
-      stopEffects();
-      root.removeEventListener("pointerdown", onPointerDown, eventOptions);
-      root.removeEventListener("pointerup", onPointerUp, eventOptions);
-      root.removeEventListener("pointercancel", onPointerCancel, eventOptions);
-      window.removeEventListener("resize", resize);
-      document.removeEventListener("visibilitychange", onVisibility);
-      reducedMotion.removeEventListener?.("change", onMotionChange);
-      root.querySelectorAll("." + BANNER_CLASS).forEach(node => node.remove());
-      canvas.remove();
-      style.remove();
-      delete document.documentElement.dataset.campusrideFestival;
-    });
+  let expiryTimer = 0;
+  let disposed = false;
+  const teardown = () => {
+    if (disposed) return;
+    disposed = true;
+    window.clearTimeout(expiryTimer);
+    observer.disconnect();
+    stopEffects();
+    root.removeEventListener("pointerdown", onPointerDown, eventOptions);
+    root.removeEventListener("pointerup", onPointerUp, eventOptions);
+    root.removeEventListener("pointercancel", onPointerCancel, eventOptions);
+    window.removeEventListener("resize", resize);
+    window.removeEventListener("pageshow", checkExpiry);
+    document.removeEventListener("visibilitychange", onVisibility);
+    reducedMotion.removeEventListener?.("change", onMotionChange);
+    root.querySelectorAll("." + BANNER_CLASS).forEach(node => node.remove());
+    canvas.remove();
+    style.remove();
+    delete document.documentElement.dataset.campusrideFestival;
+  };
+  function checkExpiry() {
+    if (disposed) return;
+    window.clearTimeout(expiryTimer);
+    const remaining = FESTIVAL_END - Date.now();
+    if (remaining <= 0) teardown();
+    else expiryTimer = window.setTimeout(checkExpiry, Math.min(remaining, 2147483647));
   }
+  // Also restore on an already-open tab or one resumed from the browser cache.
+  window.addEventListener("pageshow", checkExpiry);
+  checkExpiry();
+
+  if (import.meta.hot) import.meta.hot.dispose(teardown);
 }
 
 if (typeof document !== "undefined") {
