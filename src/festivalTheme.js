@@ -550,7 +550,7 @@ function mountFestival() {
     banner.setAttribute("aria-label", "Happy New Year 2027. Welcome back to campus.");
     banner.innerHTML = `
       <div class="cr-ny-depth" aria-hidden="true"><i class="cr-ny-aurora"></i><i class="cr-ny-ribbon"></i><i class="cr-ny-ribbon second"></i><i class="cr-ny-ribbon third"></i></div>
-      <button type="button" class="cr-ny-replay" aria-label="Replay New Year celebration" title="Replay celebration"><span aria-hidden="true">✦</span></button>
+      <button type="button" class="cr-ny-replay" aria-label="Replay New Year celebration" title="Replay celebration"><span aria-hidden="true">▶</span></button>
       <div class="cr-ny-copy">
         <div class="cr-ny-kicker">Happy New Year</div>
         <h2 class="cr-ny-title">Welcome back to campus!</h2>
