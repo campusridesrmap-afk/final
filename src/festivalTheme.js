@@ -264,6 +264,118 @@ html[data-theme="dark"] .cr-ny-year, html.dark .cr-ny-year {
 @media (forced-colors: active) {
   .cr-ny-year { background:none; -webkit-text-fill-color:currentColor; color:CanvasText; }
 }
+/* Signature New Year finish — sculpted gold, luminous aurora and cinematic depth. */
+.cr-ny-banner {
+  --ny-ribbon: rgba(52,107,215,.27);
+  --ny-ribbon-gold: rgba(185,129,35,.37);
+  --ny-light: rgba(255,255,255,.8);
+  grid-template-columns:minmax(0,1.12fr) minmax(230px,.88fr);
+  min-height:202px;
+  padding:28px 34px;
+  gap:22px;
+  border-radius:24px;
+  border-color:#d1dff2;
+  background:radial-gradient(ellipse at 80% 36%,rgba(255,229,169,.76),transparent 27%),
+    radial-gradient(ellipse at 100% 95%,#b9d1ff,transparent 55%),
+    radial-gradient(ellipse at 23% -20%,#fff5de,transparent 46%),
+    linear-gradient(115deg,#fffdf8 0%,#f4f8ff 48%,#dce9ff 100%);
+  box-shadow:0 18px 42px rgba(26,66,145,.13),0 2px 5px rgba(17,40,89,.05),inset 0 1px 0 #fff;
+}
+html[data-theme="dark"] .cr-ny-banner,html.dark .cr-ny-banner {
+  --ny-ribbon:rgba(103,158,255,.38);
+  --ny-ribbon-gold:rgba(234,187,91,.34);
+  --ny-light:rgba(218,232,255,.15);
+  background:radial-gradient(ellipse at 80% 36%,rgba(226,175,73,.22),transparent 30%),
+    radial-gradient(ellipse at 100% 95%,#234778,transparent 56%),
+    radial-gradient(ellipse at 22% -20%,#263c66,transparent 47%),
+    linear-gradient(120deg,#111b31 0%,#14284b 56%,#172f56 100%);
+  border-color:#43587a;
+  box-shadow:0 18px 42px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.1);
+}
+.cr-ny-banner::before {
+  z-index:0;opacity:.65;
+  background:linear-gradient(108deg,transparent 15%,var(--ny-light) 47%,transparent 68%);
+  animation:cr-ny-sweep 2.1s .3s cubic-bezier(.2,.7,.3,1) 2 both;
+}
+.cr-ny-depth {position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;}
+.cr-ny-aurora {
+  position:absolute;width:65%;height:185%;top:-55%;right:-10%;border-radius:50%;
+  transform:rotate(-27deg);
+  background:conic-gradient(from 200deg,transparent 0deg,var(--ny-ribbon) 65deg,transparent 120deg,var(--ny-ribbon-gold) 215deg,transparent 295deg);
+  filter:blur(25px);opacity:.65;
+  animation:cr-ny-aurora 8s ease-in-out 2 alternate both;
+}
+.cr-ny-ribbon {
+  position:absolute;border:1px solid var(--ny-ribbon);border-radius:50%;width:82%;height:95%;right:-28%;bottom:-35%;
+  transform:rotate(-24deg);box-shadow:0 0 18px var(--ny-ribbon),inset 0 0 9px var(--ny-ribbon);
+}
+.cr-ny-ribbon.second {right:-16%;bottom:-49%;width:98%;height:115%;border-color:var(--ny-ribbon-gold);box-shadow:none;}
+.cr-ny-ribbon.third {right:-37%;top:-51%;width:90%;height:104%;border-color:var(--ny-ribbon-gold);box-shadow:none;}
+.cr-ny-copy {z-index:2;}
+.cr-ny-kicker {font-size:11px;letter-spacing:.18em;margin-bottom:9px;}
+.cr-ny-title {font-size:clamp(27px,3.55vw,43px);line-height:1.1;text-wrap:balance;}
+.cr-ny-subtitle {font-size:14px;margin-top:10px;}
+.cr-ny-art {min-height:144px;z-index:1;}
+.cr-ny-halo {width:94%;height:89%;border-color:var(--ny-ribbon-gold);opacity:.75;box-shadow:0 0 16px var(--ny-ribbon);}
+.cr-ny-halo-inner {width:77%;height:65%;opacity:.45;box-shadow:none;}
+.cr-ny-halo::after {animation:cr-ny-orbit-glint 2.8s .3s ease-in-out 3 alternate both;}
+.cr-ny-year {
+  font-size:clamp(77px,9.4vw,125px);letter-spacing:-.085em;font-weight:800;
+  background-image:linear-gradient(115deg,#805310 0%,#ad7724 17%,#f5d88d 38%,#b57e26 49%,#f8df9f 66%,#8b5e13 88%);
+  filter:drop-shadow(0 1px 0 #865e25) drop-shadow(0 6px 8px rgba(105,74,24,.2));
+  animation:cr-ny-year-reveal 1s .15s both,cr-ny-foil 3.6s 1.15s ease-in-out 3 alternate both;
+}
+html[data-theme="dark"] .cr-ny-year,html.dark .cr-ny-year {
+  background-image:linear-gradient(115deg,#bb8335 0%,#d9a34c 17%,#fff0bc 38%,#e7b55f 49%,#fff5d3 66%,#bd8737 88%);
+  filter:drop-shadow(0 1px 0 #946325) drop-shadow(0 6px 12px rgba(250,204,110,.22));
+}
+.cr-ny-replay {
+  position:absolute;z-index:3;top:10px;right:10px;display:grid;place-items:center;width:34px;height:34px;padding:0;
+  border:1px solid var(--ny-ribbon-gold);border-radius:50%;background:var(--ny-light);color:var(--ny-gold);cursor:pointer;font-size:17px;line-height:1;
+  transition:background .2s ease,box-shadow .2s ease;
+}
+.cr-ny-replay:hover {box-shadow:0 0 14px var(--ny-ribbon-gold);}
+.cr-ny-replay:focus-visible {outline:2px solid var(--ny-gold);outline-offset:3px;}
+.cr-ny-banner.cr-ny-replaying .cr-ny-firework {animation:cr-ny-firework .95s var(--delay,0s) ease-out 1 both;}
+html[data-campusride-festival="new-year-2027"] .topbar {
+  box-shadow:0 6px 28px var(--cr-ny-accent),inset 0 -1px 0 rgba(230,189,95,.13);
+}
+html[data-campusride-festival="new-year-2027"] .bottom-nav-item.active .bottom-nav-icon-pill {
+  animation:cr-ny-nav-pop .42s cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes cr-ny-aurora {from{transform:rotate(-27deg) translate(-3%,0) scale(.94);}to{transform:rotate(-12deg) translate(4%,6%) scale(1.12);}}
+@keyframes cr-ny-orbit-glint {from{opacity:.45;transform:scale(.65);}to{opacity:1;transform:scale(1.2);}}
+@keyframes cr-ny-nav-pop {0%{scale:.92;}55%{scale:1.08;}100%{scale:1;}}
+@media(max-width:768px) {
+  .cr-ny-banner {grid-template-columns:minmax(0,1fr);gap:2px;min-height:0;padding:10px 17px 18px;text-align:center;border-radius:20px;}
+  .cr-ny-art {order:-1;min-height:100px;max-width:260px;width:100%;margin:0 auto;}
+  .cr-ny-year {font-size:clamp(67px,21vw,96px);padding-bottom:4px;}
+  .cr-ny-halo {height:77%;width:90%;}
+  .cr-ny-halo-inner {height:62%;width:72%;}
+  .cr-ny-kicker {justify-content:center;font-size:10px;letter-spacing:.15em;margin-bottom:5px;}
+  .cr-ny-title {font-size:clamp(21px,6.15vw,29px);}
+  .cr-ny-subtitle {font-size:11.5px;margin-top:6px;}
+  .cr-ny-aurora {width:125%;height:140%;top:-55%;right:-27%;}
+  .cr-ny-ribbon {width:125%;right:-52%;bottom:-24%;}
+  .cr-ny-ribbon.second {width:150%;right:-36%;bottom:-43%;}
+  .cr-ny-ribbon.third {width:125%;right:-50%;top:-28%;}
+  .cr-ny-replay {width:31px;height:31px;top:9px;right:9px;font-size:15px;}
+}
+@media(max-width:340px) {
+  .cr-ny-banner {padding:9px 10px 15px;}
+  .cr-ny-art {min-height:90px;max-width:215px;}
+  .cr-ny-title {font-size:20px;}
+  .cr-ny-year {font-size:67px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .cr-ny-banner::before,.cr-ny-year,.cr-ny-aurora,.cr-ny-halo::after,.cr-ny-banner.cr-ny-replaying .cr-ny-firework,
+  html[data-campusride-festival="new-year-2027"] .bottom-nav-item.active .bottom-nav-icon-pill {animation:none!important;}
+  .cr-ny-replay {display:none;}
+}
+@media(forced-colors:active) {
+  .cr-ny-year,html[data-theme="dark"] .cr-ny-year,html.dark .cr-ny-year {background:none;-webkit-text-fill-color:currentColor;color:CanvasText;filter:none;}
+}
+
 `;
 
 function mountFestival() {
@@ -339,7 +451,17 @@ function mountFestival() {
       p.rotation += p.spin * dt;
       if (p.age >= p.life) continue;
       ctx.save();
-      ctx.globalAlpha = Math.pow(1 - p.age / p.life, .85);
+      const fade = Math.pow(1 - p.age / p.life, .85);
+      if (p.trail) {
+        ctx.beginPath();
+        ctx.globalAlpha = fade * .67;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = Math.max(.7, p.size * .42);
+        ctx.moveTo(p.x - p.vx * 3.1, p.y - p.vy * 3.1);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = fade;
       ctx.fillStyle = p.color;
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rotation);
@@ -348,7 +470,7 @@ function mountFestival() {
     }
     for (const r of rings) {
       r.age += dt;
-      if (r.age >= r.life) continue;
+      if (r.age < 0 || r.age >= r.life) continue;
       const progress = r.age / r.life;
       ctx.beginPath();
       ctx.globalAlpha = (1 - progress) * .47;
@@ -372,7 +494,7 @@ function mountFestival() {
       const velocity = (large ? 2.1 : .6) + Math.random() * (large ? 3.9 : 2.1);
       particles.push({
         x, y, vx: Math.cos(angle) * velocity, vy: Math.sin(angle) * velocity,
-        gravity: large ? .065 : .04, rotation: Math.random() * 6.28,
+        trail: large || i % 2 === 0, gravity: large ? .065 : .04, rotation: Math.random() * 6.28,
         spin: (Math.random() - .5) * .2, age: 0,
         life: (large ? 30 : 15) + Math.random() * (large ? 22 : 12),
         size: (large ? 3.2 : 1.8) + Math.random() * (large ? 2.8 : 1.3),
@@ -381,6 +503,7 @@ function mountFestival() {
     }
     particles = particles.slice(-160);
     rings.push({ x, y, radius: large ? 53 : 24, age: 0, life: large ? 26 : 19, color: colors[0] });
+    if (!large) rings.push({ x, y, radius: 15, age: -2, life: 16, color: colors[2] });
     rings = rings.slice(-12);
     if (!frame) frame = window.requestAnimationFrame(draw);
   }
@@ -389,16 +512,27 @@ function mountFestival() {
     const id = window.setTimeout(() => { timers.delete(id); fn(); }, delay);
     timers.add(id);
   };
-  const playWelcome = banner => {
-    if (welcomePlayed || reducedMotion.matches || document.hidden) return;
+  let replayUntil = 0;
+  const playWelcome = (banner, replay = false) => {
+    if ((!replay && welcomePlayed) || reducedMotion.matches || document.hidden) return;
+    if (replay && Date.now() < replayUntil) return;
     welcomePlayed = true;
-    // Confine the opening celebration to the greeting card's right side.
-    [0, 230, 510].forEach((delay, i) => later(() => {
+    if (replay) {
+      replayUntil = Date.now() + 3200;
+      banner.classList.remove("cr-ny-replaying");
+      void banner.offsetWidth;
+      banner.classList.add("cr-ny-replaying");
+      later(() => banner.classList.remove("cr-ny-replaying"), 3000);
+    }
+    [0,180,370,610,820].forEach((delay,i) => later(() => {
       if (!banner.isConnected) return;
       const b = banner.getBoundingClientRect();
       if (b.bottom < 0 || b.top > height) return;
-      burst(b.left + b.width * [.80, .94, .72][i], b.top + b.height * [.26, .54, .61][i], 24, true);
-    }, 170 + delay));
+      const mobile = width <= 768;
+      const xs = mobile ? [.20,.80,.49,.10,.88] : [.72,.94,.81,.61,.96];
+      const ys = mobile ? [.24,.24,.12,.43,.51] : [.28,.53,.12,.65,.16];
+      burst(b.left + b.width * xs[i], b.top + b.height * ys[i], 28, true);
+    },260 + delay));
   };
 
   const createBanner = () => {
@@ -406,6 +540,8 @@ function mountFestival() {
     banner.className = BANNER_CLASS;
     banner.setAttribute("aria-label", "Happy New Year 2027. Welcome back to campus.");
     banner.innerHTML = `
+      <div class="cr-ny-depth" aria-hidden="true"><i class="cr-ny-aurora"></i><i class="cr-ny-ribbon"></i><i class="cr-ny-ribbon second"></i><i class="cr-ny-ribbon third"></i></div>
+      <button type="button" class="cr-ny-replay" aria-label="Replay New Year celebration" title="Replay celebration"><span aria-hidden="true">✦</span></button>
       <div class="cr-ny-copy">
         <div class="cr-ny-kicker">Happy New Year</div>
         <h2 class="cr-ny-title">Welcome back to campus!</h2>
@@ -418,6 +554,7 @@ function mountFestival() {
         <span class="cr-ny-year">2027</span>
       </div>
     `;
+    banner.querySelector(".cr-ny-replay").addEventListener("click", () => playWelcome(banner, true));
     return banner;
   };
   const ensureBanner = () => {
@@ -451,6 +588,7 @@ function mountFestival() {
     if (reducedMotion.matches || !start.control.isConnected ||
       Math.hypot(event.clientX - start.x, event.clientY - start.y) > 12 ||
       targetFor(event.target) !== start.control) return;
+    if (start.control.classList.contains("cr-ny-replay")) return; // click handles this explicitly
     const isBanner = start.control.classList.contains(BANNER_CLASS);
     burst(event.clientX, event.clientY, isBanner ? 22 : 7, isBanner);
     if (!isBanner && typeof start.control.animate === "function") {
