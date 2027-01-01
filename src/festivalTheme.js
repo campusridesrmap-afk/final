@@ -401,10 +401,15 @@ function mountFestival() {
   const canvas = document.createElement("canvas");
   canvas.id = EFFECT_ID;
   canvas.setAttribute("aria-hidden", "true");
+  canvas.style.visibility = "hidden";
   document.body.appendChild(canvas);
   const ctx = canvas.getContext("2d");
   let frame = 0;
   let lastFrame = 0;
+  let idleTimer = 0;
+  let replayBanner = null;
+  let currentBanner = null;
+  let lastReplayTap = 0;
   let width = 0;
   let height = 0;
   let particles = [];
@@ -428,13 +433,27 @@ function mountFestival() {
   };
   resize();
 
+  const clearSurface = () => {
+    // Clear the complete physical canvas, including its fractional-DPR edges.
+    if (ctx) {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
+    canvas.style.visibility = "hidden";
+  };
   const stopEffects = () => {
+    window.clearTimeout(idleTimer);
+    idleTimer = 0;
     if (frame) window.cancelAnimationFrame(frame);
     frame = 0;
     lastFrame = 0;
     particles = [];
     rings = [];
-    if (ctx) ctx.clearRect(0, 0, width, height);
+    clearSurface();
+    if (replayBanner) replayBanner.classList.remove("cr-ny-replaying");
+    replayBanner = null;
     timers.forEach(id => window.clearTimeout(id));
     timers.clear();
     animations.forEach(animation => animation.cancel());
@@ -448,7 +467,8 @@ function mountFestival() {
       stopEffects();
       return;
     }
-    const dt = lastFrame ? Math.min((now - lastFrame) / 16.67, 2) : 1;
+    // A backgrounded or throttled frame must age the particles, not freeze them.
+    const dt = lastFrame ? Math.max(0, Math.min((now - lastFrame) / 16.67, 60)) : 1;
     lastFrame = now;
     ctx.clearRect(0, 0, width, height);
     for (const p of particles) {
@@ -492,11 +512,29 @@ function mountFestival() {
     particles = particles.filter(p => p.age < p.life);
     rings = rings.filter(r => r.age < r.life);
     if (particles.length || rings.length) frame = window.requestAnimationFrame(draw);
-    else { lastFrame = 0; ctx.clearRect(0, 0, width, height); }
+    else {
+      lastFrame = 0;
+      window.clearTimeout(idleTimer);
+      idleTimer = 0;
+      clearSurface();
+    }
   }
 
   function burst(x, y, count, large = false) {
     if (!ctx || reducedMotion.matches || document.hidden) return;
+    canvas.style.visibility = "visible";
+    // Safety watchdog: even if the browser pauses requestAnimationFrame, no old
+    // particles can remain visible after their maximum lifetime.
+    window.clearTimeout(idleTimer);
+    idleTimer = window.setTimeout(() => {
+      idleTimer = 0;
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = 0;
+      lastFrame = 0;
+      particles = [];
+      rings = [];
+      clearSurface();
+    }, 1800);
     const colors = palette();
     for (let i = 0; i < count; i++) {
       const angle = i / count * Math.PI * 2 + Math.random() * .32;
@@ -521,18 +559,24 @@ function mountFestival() {
     const id = window.setTimeout(() => { timers.delete(id); fn(); }, delay);
     timers.add(id);
   };
-  let replayUntil = 0;
   const playWelcome = (banner, replay = false) => {
     if ((!replay && welcomePlayed) || reducedMotion.matches || document.hidden) return;
-    if (replay && Date.now() < replayUntil) return;
-    welcomePlayed = true;
     if (replay) {
-      replayUntil = Date.now() + 3200;
+      const now = Date.now();
+      if (now - lastReplayTap < 250) return;
+      lastReplayTap = now;
+      // Restart from a clean scene: no queued bursts from the preceding replay.
+      stopEffects();
+      replayBanner = banner;
       banner.classList.remove("cr-ny-replaying");
       void banner.offsetWidth;
       banner.classList.add("cr-ny-replaying");
-      later(() => banner.classList.remove("cr-ny-replaying"), 3000);
+      later(() => {
+        banner.classList.remove("cr-ny-replaying");
+        if (replayBanner === banner) replayBanner = null;
+      }, 3000);
     }
+    welcomePlayed = true;
     [0,180,370,610,820].forEach((delay,i) => later(() => {
       if (!banner.isConnected) return;
       const b = banner.getBoundingClientRect();
@@ -567,12 +611,17 @@ function mountFestival() {
     return banner;
   };
   const ensureBanner = () => {
+    if (currentBanner && !currentBanner.isConnected) {
+      stopEffects();
+      currentBanner = null;
+    }
     const page = root.querySelector(".find-ride-page");
     if (!page || page.querySelector("." + BANNER_CLASS)) return;
     const hero = page.querySelector(":scope > .hero.hero-carousel");
     if (!hero) return;
     const banner = createBanner();
     page.insertBefore(banner, hero);
+    currentBanner = banner;
     playWelcome(banner);
   };
 
@@ -617,11 +666,13 @@ function mountFestival() {
     else if (document.hidden) stopEffects();
   };
   const onMotionChange = () => { if (reducedMotion.matches) stopEffects(); };
+  const onPageHide = () => stopEffects();
   const eventOptions = { capture: true, passive: true };
   root.addEventListener("pointerdown", onPointerDown, eventOptions);
   root.addEventListener("pointerup", onPointerUp, eventOptions);
   root.addEventListener("pointercancel", onPointerCancel, eventOptions);
   window.addEventListener("resize", resize, { passive: true });
+  window.addEventListener("pagehide", onPageHide);
   document.addEventListener("visibilitychange", onVisibility);
   reducedMotion.addEventListener?.("change", onMotionChange);
   ensureBanner();
@@ -640,6 +691,7 @@ function mountFestival() {
     root.removeEventListener("pointerup", onPointerUp, eventOptions);
     root.removeEventListener("pointercancel", onPointerCancel, eventOptions);
     window.removeEventListener("resize", resize);
+    window.removeEventListener("pagehide", onPageHide);
     window.removeEventListener("pageshow", checkExpiry);
     document.removeEventListener("visibilitychange", onVisibility);
     reducedMotion.removeEventListener?.("change", onMotionChange);
